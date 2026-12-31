@@ -1,6 +1,6 @@
 # poteto-skills build spec (shared by all CLIs working on this repo)
 
-Read `research/NOTES.md` first, and the verbatim upstream skills in `research/upstream/`. Every skill here must trace back to a source ID (S1..S23) in NOTES.md.
+Read `research/NOTES.md` first, and the verbatim upstream skills in `research/upstream/`. Every skill here must trace back to a source ID in NOTES.md.
 
 ## Ground rules
 - Python 3.13 **stdlib only** and bash. No pip installs and no network in skill scripts, except the curator, which may use `curl`. Java/TLA+ is NOT installed on this box.
@@ -8,14 +8,14 @@ Read `research/NOTES.md` first, and the verbatim upstream skills in `research/up
 - Do not push and do not add git remotes.
 - The box is shared and short on memory (16G total, about 4G free, no swap). Run nothing heavy and nothing in parallel. Kill any server you start.
 - Skills are prose, which is layer 3 of the pyramid. Each skill's job is to push its *output* up the pyramid: generate scripts, lints, tests, and types, not more prose.
-- Write agent-facing prose: short, imperative, no filler, real commands. English.
+- Write agent-facing prose: short, imperative, no filler, real commands. English. References may be in the user's language; SKILL.md stays English, except for quoted trigger phrases in the description, and must be usable without the references.
 
 ## Layout
 ```
 skills/<name>/SKILL.md        # YAML frontmatter: name (== dir name), description (what + when, incl. "/<name>"), then body
 skills/<name>/scripts/*       # executable (chmod +x), shebang, `--help` works and exits 0, JSON output where useful
 skills/<name>/references/*    # optional templates
-install.sh                    # installs to ~/.claude/skills/<name> and ~/.cursor/skills/<name> (symlink by default, --copy option, --target claude|cursor|both, --project DIR to install into DIR/.claude/skills + DIR/.cursor/skills, --uninstall, --dry-run). Must not touch other existing dirs (e.g. ~/.claude/skills/synced).
+install.sh                    # installs to ~/.claude/skills/<name> and ~/.cursor/skills/<name> (symlink by default, --copy option, --target claude|cursor|codex|both where both means Claude Code and Cursor, --project DIR to install into DIR/.claude/skills + DIR/.cursor/skills, --uninstall, --dry-run). --target codex writes $CODEX_HOME/skills (default ~/.codex/skills), or DIR/.agents/skills with --project DIR. --decisions-only limits either action to the three project skills. Must not touch other existing dirs (e.g. ~/.claude/skills/synced).
 README.md, MAPPING.md (skill -> source table), CHANGELOG.md (Keep a Changelog style)
 examples/todo-app/            # example repo (its own nested git repo, history included)
 scripts/run-examples.sh       # runs every skill's helper(s) for real against a scratch copy of examples/todo-app; logs to logs/examples/<skill>.log, writes logs/examples/summary.json
@@ -49,6 +49,17 @@ scripts/verify.sh             # self-check, see below
    - `scripts/curate.sh [--propose|--apply] [--offline]`: the cron entry. It (1) runs upstream_diff, (2) optionally runs headless `claude -p --model opus --effort max` with `references/curator-prompt.md` to web-search X/GitHub/blogs/papers/docs and write `proposals/YYYY-MM-DD.md` (every item with a source URL, a pyramid level, and a proposed change), (3) in `--apply` mode makes the change on a local branch `curator/YYYY-MM-DD`, runs `scripts/verify.sh`, appends to CHANGELOG.md, and commits only if verify passes. It never pushes. It logs to `logs/curator/`. `--offline` skips the LLM step (used in tests).
    - `references/curator-prompt.md`: a paragraph that works as a scheduled-routine prompt.
    - Body: the cadence (daily propose, weekly apply), the source list, and the acceptance bar (a real fetched URL; a change that improves determinism beats more prose).
+9. **design-principles** (S16, S24–S26). Check decisions against held-out labels, grouped by kind and source. Keep unresolved decisions open when the user is away.
+   - `scripts/replay.py PREDICTIONS.csv LABELS.csv`: predictions are `case,choice,rule`, labels are `case,kind,choice[,source]` with source human, history, draft or unspecified. `?` or its full-width form abstains in predictions and is rejected in labels. Prints counts by kind and source, `human_confirmed` and `misses`. A `kept` label is counted as `kept`, not as correct. Exit 0 full agreement, 1 any miss or abstention, 2 invalid data.
+   - Body: where `PRINCIPLES.md` lives and the shape of a rule, learning rules from older decisions and testing them on held-back ones, making and logging a call, asking without blocking (inbox entry and frozen prediction), replay by source, and the threshold for proposing delegation.
+10. **project-goals** (S24–S27). Score outcomes, drivers and guardrails from a measured snapshot. Identify missing targets separately from missing observations.
+    - `scripts/score_goals.py GOALS.md OBSERVATIONS.csv`: reads the one table between `<!-- goals -->` and `<!-- /goals -->` (ID, Role, Parent, Metric, Unit, Baseline, Target, Measure) and `id,value,unit` rows. Target is `?`, `<=N` or `>=N`, and a full-width `？` reads as `?`. A literal pipe inside a cell is written `\|`. Baseline is recorded, never compared. Status is guardrail_breach, missed, incomplete or met, in that priority. Exit 0 met, 1 otherwise, 2 malformed input.
+    - Body: where `GOALS.md` lives, outcomes, drivers and guardrails, baseline before target, the scored table, reading `missing` and `has_guardrail`, and asking for targets without blocking.
+11. **empirical-research** (S17, S24–S27). Evaluate matched trials against a predeclared gain and error bound. For repeated latency runs, separate first and subsequent events and check sensitivity to each run.
+    - `scripts/paired.py RUNS.csv --pairs N --direction lower|higher --min-gain G --noise E`: reads `pair,baseline,candidate` rows. supported when the worst gain minus E reaches G, below_target when the best gain plus E stays under G, otherwise inconclusive. Exit 0 supported, 1 otherwise, 2 invalid.
+    - `scripts/series.py SERIES.csv --unit U [--runs N] [--value COL] [--limit COL]`: reads `run,ordinal,value,limit` rows and allows extra columns. Reports pooled, first and later events against their own limits, nearest-rank P95 per run and with each run left out. `--unit` is echoed, not checked. Exit 0 report, 2 invalid.
+    - Numbers in `score_goals.py`, `paired.py` and `series.py`: cells are parsed with `decimal.Decimal` and compared exactly. Any Unicode decimal digits, full-width included, are read at face value. `paired.py` and `series.py` print floats and reject values outside float range, so a printed value can round while the verdict stays exact. `score_goals.py` echoes each cell as written and accepts any finite decimal.
+    - Body: effort matched to the cost of undoing, reject on a conflict with a confirmed rule or agreed guardrail before testing, a claim that could lose, isolated checks, the paired screen and its limits, adopt, reject or test next, and proposing amendments to principles or goals.
 
 ## Example repo `examples/todo-app`
 A small Python stdlib app with an HTTP JSON API (`python -m todo serve --port N --data DIR`, routes GET /health, GET/POST /todos, POST /todos/<id>/done, DELETE /todos/<id>), a CLI (`python -m todo add|list|done|rm`), JSON-file storage, a state machine for todo status (open -> done -> archived), and unittest tests (`python -m unittest`). Its own git history should contain realistic, repeated mistakes for /correct and feedback-to-architecture to find: at least 2 commits that write the JSON file directly instead of through `store.py`, a revert, and "fix:" commits. Add `review-comments.json` (gh api shape) and `chat-feedback.md` complaining about the same classes. AGENTS.md has a rule table with one rule enforced only by prose.

@@ -1,0 +1,4 @@
+case,kind,choice,source
+save-01,persistence,A,human
+save-02,persistence,B,history
+sync-01,sync,B,draft

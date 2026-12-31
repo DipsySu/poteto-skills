@@ -1,0 +1,725 @@
+scratch: $SCRATCH
+$ $REPO/skills/empirical-research/scripts/paired.py $SCRATCH/localized-pairs.csv --pairs 3 --direction lower --min-gain 30 --noise 5
+{
+  "verdict": "supported",
+  "direction": "lower",
+  "min_gain": 30.0,
+  "noise": 5.0,
+  "pairs": 3,
+  "median_gain": 48.0,
+  "gain_range": [
+    48.0,
+    48.0
+  ],
+  "bounds": [
+    43.0,
+    53.0
+  ],
+  "gains": {
+    "甲": 48.0,
+    "b": 48.0,
+    "c": 48.0
+  }
+}
+
+[exit 0; expected 0]
+$ $REPO/skills/empirical-research/scripts/paired.py $SCRATCH/localized-pairs.csv --pairs 3 --direction lower --min-gain 30 --noise 5
+{
+  "verdict": "supported",
+  "direction": "lower",
+  "min_gain": 30.0,
+  "noise": 5.0,
+  "pairs": 3,
+  "median_gain": 48.0,
+  "gain_range": [
+    48.0,
+    48.0
+  ],
+  "bounds": [
+    43.0,
+    53.0
+  ],
+  "gains": {
+    "\u7532": 48.0,
+    "b": 48.0,
+    "c": 48.0
+  }
+}
+
+[exit 0; expected 0]
+ASSERT PASS: paired.py preserves JSON and exit status on ASCII terminals
+$ $REPO/skills/empirical-research/scripts/paired.py $SCRATCH/localized-pairs.csv --pairs 3 --direction lower --min-gain 30 --noise 5
+{
+  "verdict": "supported",
+  "direction": "lower",
+  "min_gain": 30.0,
+  "noise": 5.0,
+  "pairs": 3,
+  "median_gain": 48.0,
+  "gain_range": [
+    48.0,
+    48.0
+  ],
+  "bounds": [
+    43.0,
+    53.0
+  ],
+  "gains": {
+    "甲": 48.0,
+    "b": 48.0,
+    "c": 48.0
+  }
+}
+
+[exit 0; expected 0]
+ASSERT PASS: paired.py prints Chinese unescaped on UTF-8 terminals
+$ sh -c 'exec "$@" >&-' sh $REPO/skills/empirical-research/scripts/paired.py $SCRATCH/localized-pairs.csv --pairs 3 --direction lower --min-gain 30 --noise 5
+
+[exit 0; expected 0]
+ASSERT PASS: paired.py still exits with its verdict when stdout is closed
+$ $REPO/skills/empirical-research/scripts/paired.py $REPO/skills/empirical-research/references/runs.csv --pairs 3 --direction lower --min-gain 30 --noise 5
+{
+  "verdict": "supported",
+  "direction": "lower",
+  "min_gain": 30.0,
+  "noise": 5.0,
+  "pairs": 3,
+  "median_gain": 48.0,
+  "gain_range": [
+    48.0,
+    48.0
+  ],
+  "bounds": [
+    43.0,
+    53.0
+  ],
+  "gains": {
+    "a": 48.0,
+    "b": 48.0,
+    "c": 48.0
+  }
+}
+
+[exit 0; expected 0]
+$ $REPO/skills/empirical-research/scripts/paired.py $SCRATCH/full-width.csv --pairs 3 --direction lower --min-gain 30 --noise 5
+{
+  "verdict": "supported",
+  "direction": "lower",
+  "min_gain": 30.0,
+  "noise": 5.0,
+  "pairs": 3,
+  "median_gain": 48.0,
+  "gain_range": [
+    48.0,
+    48.0
+  ],
+  "bounds": [
+    43.0,
+    53.0
+  ],
+  "gains": {
+    "a": 48.0,
+    "b": 48.0,
+    "c": 48.0
+  }
+}
+
+[exit 0; expected 0]
+ASSERT PASS: Unicode decimal digits represent the same measured value
+ASSERT PASS: the reported bounds include both sides of the noise margin
+ASSERT PASS: paired latency gain is consistent even though the separate guardrail fails
+$ $REPO/skills/empirical-research/scripts/paired.py $REPO/skills/empirical-research/references/runs.csv --pairs 3 --direction higher --min-gain 30 --noise 5
+{
+  "verdict": "below_target",
+  "direction": "higher",
+  "min_gain": 30.0,
+  "noise": 5.0,
+  "pairs": 3,
+  "median_gain": -48.0,
+  "gain_range": [
+    -48.0,
+    -48.0
+  ],
+  "bounds": [
+    -53.0,
+    -43.0
+  ],
+  "gains": {
+    "a": -48.0,
+    "b": -48.0,
+    "c": -48.0
+  }
+}
+
+[exit 1; expected 1]
+ASSERT PASS: reversing the direction refutes the claim
+$ $REPO/skills/empirical-research/scripts/paired.py $REPO/skills/empirical-research/references/runs.csv --pairs 3 --direction lower --min-gain 48 --noise 5
+{
+  "verdict": "inconclusive",
+  "direction": "lower",
+  "min_gain": 48.0,
+  "noise": 5.0,
+  "pairs": 3,
+  "median_gain": 48.0,
+  "gain_range": [
+    48.0,
+    48.0
+  ],
+  "bounds": [
+    43.0,
+    53.0
+  ],
+  "gains": {
+    "a": 48.0,
+    "b": 48.0,
+    "c": 48.0
+  }
+}
+
+[exit 1; expected 1]
+ASSERT PASS: the error bound straddles the required gain
+$ $REPO/skills/empirical-research/scripts/paired.py $SCRATCH/decimal-pairs.csv --pairs 3 --direction higher --min-gain 0.1 --noise 0
+{
+  "verdict": "supported",
+  "direction": "higher",
+  "min_gain": 0.1,
+  "noise": 0.0,
+  "pairs": 3,
+  "median_gain": 0.1,
+  "gain_range": [
+    0.1,
+    0.1
+  ],
+  "bounds": [
+    0.1,
+    0.1
+  ],
+  "gains": {
+    "a": 0.1,
+    "b": 0.1,
+    "c": 0.1
+  }
+}
+
+[exit 0; expected 0]
+ASSERT PASS: exact decimal gains at the declared boundary pass
+$ $REPO/skills/empirical-research/scripts/paired.py $SCRATCH/invalid.csv --pairs 3 --direction lower --min-gain 30 --noise 5
+usage: paired.py [-h] --pairs PAIRS --direction {lower,higher} --min-gain
+                 MIN_GAIN --noise NOISE
+                 runs
+paired.py: error: duplicate pair a
+
+[exit 2; expected 2]
+$ $REPO/skills/empirical-research/scripts/paired.py $SCRATCH/invalid.csv --pairs 3 --direction lower --min-gain 30 --noise 5
+usage: paired.py [-h] --pairs PAIRS --direction {lower,higher} --min-gain
+                 MIN_GAIN --noise NOISE
+                 runs
+paired.py: error: line 2: expected a finite number, got 'inf'
+
+[exit 2; expected 2]
+$ $REPO/skills/empirical-research/scripts/paired.py $SCRATCH/invalid.csv --pairs 3 --direction lower --min-gain 30 --noise 5
+usage: paired.py [-h] --pairs PAIRS --direction {lower,higher} --min-gain
+                 MIN_GAIN --noise NOISE
+                 runs
+paired.py: error: planned 3 pairs, observed 2
+
+[exit 2; expected 2]
+$ $REPO/skills/empirical-research/scripts/paired.py $SCRATCH/invalid.csv --pairs 3 --direction lower --min-gain 30 --noise 5
+usage: paired.py [-h] --pairs PAIRS --direction {lower,higher} --min-gain
+                 MIN_GAIN --noise NOISE
+                 runs
+paired.py: error: expected header pair,baseline,candidate
+
+[exit 2; expected 2]
+$ $REPO/skills/empirical-research/scripts/paired.py $SCRATCH/invalid.csv --pairs 3 --direction lower --min-gain 30 --noise 5
+usage: paired.py [-h] --pairs PAIRS --direction {lower,higher} --min-gain
+                 MIN_GAIN --noise NOISE
+                 runs
+paired.py: error: line 2: need a pair ID and both observations
+
+[exit 2; expected 2]
+$ $REPO/skills/empirical-research/scripts/paired.py $SCRATCH/invalid.csv --pairs 3 --direction lower --min-gain 30 --noise 5
+usage: paired.py [-h] --pairs PAIRS --direction {lower,higher} --min-gain
+                 MIN_GAIN --noise NOISE
+                 runs
+paired.py: error: line 2: expected a number, got 'fast'
+
+[exit 2; expected 2]
+ASSERT PASS: invalid headers, rows, duplicate or missing pairs fail for distinct reasons
+$ $REPO/skills/empirical-research/scripts/paired.py $SCRATCH/invalid.csv --pairs 3 --direction lower --min-gain 30 --noise 5
+usage: paired.py [-h] --pairs PAIRS --direction {lower,higher} --min-gain
+                 MIN_GAIN --noise NOISE
+                 runs
+paired.py: error: line 3: expected a number, got 'fast'
+
+[exit 2; expected 2]
+ASSERT PASS: invalid numeric trial data names the pair row
+$ $REPO/skills/empirical-research/scripts/paired.py $REPO/skills/empirical-research/references/runs.csv --pairs 1 --direction lower --min-gain 30 --noise 5
+usage: paired.py [-h] --pairs PAIRS --direction {lower,higher} --min-gain
+                 MIN_GAIN --noise NOISE
+                 runs
+paired.py: error: use at least two pairs, a positive gain and nonnegative noise
+
+[exit 2; expected 2]
+$ $REPO/skills/empirical-research/scripts/paired.py $REPO/skills/empirical-research/references/runs.csv --pairs 3 --direction lower --min-gain 0 --noise 5
+usage: paired.py [-h] --pairs PAIRS --direction {lower,higher} --min-gain
+                 MIN_GAIN --noise NOISE
+                 runs
+paired.py: error: use at least two pairs, a positive gain and nonnegative noise
+
+[exit 2; expected 2]
+$ $REPO/skills/empirical-research/scripts/paired.py $REPO/skills/empirical-research/references/runs.csv --pairs 3 --direction lower --min-gain 30 --noise -1
+usage: paired.py [-h] --pairs PAIRS --direction {lower,higher} --min-gain
+                 MIN_GAIN --noise NOISE
+                 runs
+paired.py: error: use at least two pairs, a positive gain and nonnegative noise
+
+[exit 2; expected 2]
+ASSERT PASS: a single pair, a zero gain and a negative noise bound are refused
+$ $REPO/skills/empirical-research/scripts/series.py $SCRATCH/localized-series.csv --unit ms
+{
+  "unit": "ms",
+  "runs": 3,
+  "pooled": {
+    "events": 9,
+    "over_limit": 3,
+    "median": 12.0,
+    "p95": 32.0
+  },
+  "first": {
+    "events": 3,
+    "over_limit": 3,
+    "median": 13.0,
+    "p95": 14.0
+  },
+  "later": {
+    "events": 6,
+    "over_limit": 0,
+    "median": 9.5,
+    "p95": 32.0
+  },
+  "median_run_p95": 13.0,
+  "by_run": {
+    "甲": {
+      "events": 3,
+      "over_limit": 1,
+      "median": 8.0,
+      "p95": 12.0
+    },
+    "b": {
+      "events": 3,
+      "over_limit": 1,
+      "median": 10.0,
+      "p95": 13.0
+    },
+    "c": {
+      "events": 3,
+      "over_limit": 1,
+      "median": 23.0,
+      "p95": 32.0
+    }
+  },
+  "p95_without_run": {
+    "甲": 32.0,
+    "b": 32.0,
+    "c": 13.0
+  }
+}
+
+[exit 0; expected 0]
+$ $REPO/skills/empirical-research/scripts/series.py $SCRATCH/localized-series.csv --unit ms
+{
+  "unit": "ms",
+  "runs": 3,
+  "pooled": {
+    "events": 9,
+    "over_limit": 3,
+    "median": 12.0,
+    "p95": 32.0
+  },
+  "first": {
+    "events": 3,
+    "over_limit": 3,
+    "median": 13.0,
+    "p95": 14.0
+  },
+  "later": {
+    "events": 6,
+    "over_limit": 0,
+    "median": 9.5,
+    "p95": 32.0
+  },
+  "median_run_p95": 13.0,
+  "by_run": {
+    "\u7532": {
+      "events": 3,
+      "over_limit": 1,
+      "median": 8.0,
+      "p95": 12.0
+    },
+    "b": {
+      "events": 3,
+      "over_limit": 1,
+      "median": 10.0,
+      "p95": 13.0
+    },
+    "c": {
+      "events": 3,
+      "over_limit": 1,
+      "median": 23.0,
+      "p95": 32.0
+    }
+  },
+  "p95_without_run": {
+    "\u7532": 32.0,
+    "b": 32.0,
+    "c": 13.0
+  }
+}
+
+[exit 0; expected 0]
+ASSERT PASS: series.py preserves JSON and exit status on ASCII terminals
+$ $REPO/skills/empirical-research/scripts/series.py $SCRATCH/localized-series.csv --unit ms
+{
+  "unit": "ms",
+  "runs": 3,
+  "pooled": {
+    "events": 9,
+    "over_limit": 3,
+    "median": 12.0,
+    "p95": 32.0
+  },
+  "first": {
+    "events": 3,
+    "over_limit": 3,
+    "median": 13.0,
+    "p95": 14.0
+  },
+  "later": {
+    "events": 6,
+    "over_limit": 0,
+    "median": 9.5,
+    "p95": 32.0
+  },
+  "median_run_p95": 13.0,
+  "by_run": {
+    "甲": {
+      "events": 3,
+      "over_limit": 1,
+      "median": 8.0,
+      "p95": 12.0
+    },
+    "b": {
+      "events": 3,
+      "over_limit": 1,
+      "median": 10.0,
+      "p95": 13.0
+    },
+    "c": {
+      "events": 3,
+      "over_limit": 1,
+      "median": 23.0,
+      "p95": 32.0
+    }
+  },
+  "p95_without_run": {
+    "甲": 32.0,
+    "b": 32.0,
+    "c": 13.0
+  }
+}
+
+[exit 0; expected 0]
+ASSERT PASS: series.py prints Chinese unescaped on UTF-8 terminals
+$ sh -c 'exec "$@" >&-' sh $REPO/skills/empirical-research/scripts/series.py $SCRATCH/localized-series.csv --unit ms
+
+[exit 0; expected 0]
+ASSERT PASS: series.py still exits with its verdict when stdout is closed
+$ $REPO/skills/empirical-research/scripts/series.py $REPO/skills/empirical-research/references/series.csv --unit ms --runs 3
+{
+  "unit": "ms",
+  "runs": 3,
+  "pooled": {
+    "events": 9,
+    "over_limit": 3,
+    "median": 12.0,
+    "p95": 32.0
+  },
+  "first": {
+    "events": 3,
+    "over_limit": 3,
+    "median": 13.0,
+    "p95": 14.0
+  },
+  "later": {
+    "events": 6,
+    "over_limit": 0,
+    "median": 9.5,
+    "p95": 32.0
+  },
+  "median_run_p95": 13.0,
+  "by_run": {
+    "a": {
+      "events": 3,
+      "over_limit": 1,
+      "median": 8.0,
+      "p95": 12.0
+    },
+    "b": {
+      "events": 3,
+      "over_limit": 1,
+      "median": 10.0,
+      "p95": 13.0
+    },
+    "c": {
+      "events": 3,
+      "over_limit": 1,
+      "median": 23.0,
+      "p95": 32.0
+    }
+  },
+  "p95_without_run": {
+    "a": 32.0,
+    "b": 32.0,
+    "c": 13.0
+  }
+}
+
+[exit 0; expected 0]
+ASSERT PASS: first and later observations use their own denominators and inclusive time limits
+ASSERT PASS: an influential run stays in the main result and is visible in sensitivity checks
+$ $REPO/skills/empirical-research/scripts/series.py $SCRATCH/shuffled.csv --value ms --limit budget --unit ms
+{
+  "unit": "ms",
+  "runs": 3,
+  "pooled": {
+    "events": 9,
+    "over_limit": 3,
+    "median": 12.0,
+    "p95": 32.0
+  },
+  "first": {
+    "events": 3,
+    "over_limit": 3,
+    "median": 13.0,
+    "p95": 14.0
+  },
+  "later": {
+    "events": 6,
+    "over_limit": 0,
+    "median": 9.5,
+    "p95": 32.0
+  },
+  "median_run_p95": 13.0,
+  "by_run": {
+    "c": {
+      "events": 3,
+      "over_limit": 1,
+      "median": 23.0,
+      "p95": 32.0
+    },
+    "b": {
+      "events": 3,
+      "over_limit": 1,
+      "median": 10.0,
+      "p95": 13.0
+    },
+    "a": {
+      "events": 3,
+      "over_limit": 1,
+      "median": 8.0,
+      "p95": 12.0
+    }
+  },
+  "p95_without_run": {
+    "c": 13.0,
+    "b": 32.0,
+    "a": 32.0
+  }
+}
+
+[exit 0; expected 0]
+ASSERT PASS: event order follows explicit ordinals even in a wider, shuffled table
+$ $REPO/skills/empirical-research/scripts/series.py $SCRATCH/shuffled.csv --unit s
+{
+  "unit": "s",
+  "runs": 2,
+  "pooled": {
+    "events": 2,
+    "over_limit": 1,
+    "median": 0.3,
+    "p95": 0.3
+  },
+  "first": {
+    "events": 2,
+    "over_limit": 1,
+    "median": 0.3,
+    "p95": 0.3
+  },
+  "later": {
+    "events": 0,
+    "over_limit": 0,
+    "median": null,
+    "p95": null
+  },
+  "median_run_p95": 0.3,
+  "by_run": {
+    "a": {
+      "events": 1,
+      "over_limit": 0,
+      "median": 0.3,
+      "p95": 0.3
+    },
+    "b": {
+      "events": 1,
+      "over_limit": 1,
+      "median": 0.3,
+      "p95": 0.3
+    }
+  },
+  "p95_without_run": {
+    "a": 0.3,
+    "b": 0.3
+  }
+}
+
+[exit 0; expected 0]
+ASSERT PASS: a missing phase stays empty and decimal limits compare exactly
+$ $REPO/skills/empirical-research/scripts/series.py $SCRATCH/shuffled.csv --unit ms
+{
+  "unit": "ms",
+  "runs": 2,
+  "pooled": {
+    "events": 22,
+    "over_limit": 10,
+    "median": 9.5,
+    "p95": 19.0
+  },
+  "first": {
+    "events": 2,
+    "over_limit": 0,
+    "median": 1.0,
+    "p95": 1.0
+  },
+  "later": {
+    "events": 20,
+    "over_limit": 10,
+    "median": 10.5,
+    "p95": 19.0
+  },
+  "median_run_p95": 10.0,
+  "by_run": {
+    "a": {
+      "events": 20,
+      "over_limit": 10,
+      "median": 10.5,
+      "p95": 19.0
+    },
+    "b": {
+      "events": 2,
+      "over_limit": 0,
+      "median": 1.0,
+      "p95": 1.0
+    }
+  },
+  "p95_without_run": {
+    "a": 1.0,
+    "b": 19.0
+  }
+}
+
+[exit 0; expected 0]
+ASSERT PASS: nearest-rank P95 handles ties and an exact multiple of twenty
+$ $REPO/skills/empirical-research/scripts/series.py $SCRATCH/invalid.csv --unit ms
+usage: series.py [-h] [--value VALUE] [--limit LIMIT] --unit UNIT
+                 [--runs RUNS]
+                 csv
+series.py: error: run a: duplicate ordinal 1
+
+[exit 2; expected 2]
+$ $REPO/skills/empirical-research/scripts/series.py $SCRATCH/invalid.csv --unit ms
+usage: series.py [-h] [--value VALUE] [--limit LIMIT] --unit UNIT
+                 [--runs RUNS]
+                 csv
+series.py: error: run a: supply consecutive ordinals starting at 1
+
+[exit 2; expected 2]
+$ $REPO/skills/empirical-research/scripts/series.py $SCRATCH/invalid.csv --unit ms
+usage: series.py [-h] [--value VALUE] [--limit LIMIT] --unit UNIT
+                 [--runs RUNS]
+                 csv
+series.py: error: run a: supply consecutive ordinals starting at 1
+
+[exit 2; expected 2]
+$ $REPO/skills/empirical-research/scripts/series.py $SCRATCH/invalid.csv --unit ms
+usage: series.py [-h] [--value VALUE] [--limit LIMIT] --unit UNIT
+                 [--runs RUNS]
+                 csv
+series.py: error: line 2: expected a finite nonnegative duration, got 'NaN'
+
+[exit 2; expected 2]
+$ $REPO/skills/empirical-research/scripts/series.py $SCRATCH/invalid.csv --unit ms
+usage: series.py [-h] [--value VALUE] [--limit LIMIT] --unit UNIT
+                 [--runs RUNS]
+                 csv
+series.py: error: line 2: expected a finite nonnegative duration, got '-1'
+
+[exit 2; expected 2]
+$ $REPO/skills/empirical-research/scripts/series.py $SCRATCH/invalid.csv --unit ms
+usage: series.py [-h] [--value VALUE] [--limit LIMIT] --unit UNIT
+                 [--runs RUNS]
+                 csv
+series.py: error: use distinct column names including run, ordinal, value, limit
+
+[exit 2; expected 2]
+$ $REPO/skills/empirical-research/scripts/series.py $SCRATCH/invalid.csv --unit ms
+usage: series.py [-h] [--value VALUE] [--limit LIMIT] --unit UNIT
+                 [--runs RUNS]
+                 csv
+series.py: error: line 2: expected a finite nonnegative duration, got ''
+
+[exit 2; expected 2]
+$ $REPO/skills/empirical-research/scripts/series.py $SCRATCH/invalid.csv --unit ms
+usage: series.py [-h] [--value VALUE] [--limit LIMIT] --unit UNIT
+                 [--runs RUNS]
+                 csv
+series.py: error: line 2: expected a run ID and a positive integer ordinal
+
+[exit 2; expected 2]
+$ $REPO/skills/empirical-research/scripts/series.py $SCRATCH/invalid.csv --unit ms
+usage: series.py [-h] [--value VALUE] [--limit LIMIT] --unit UNIT
+                 [--runs RUNS]
+                 csv
+series.py: error: supply at least two runs
+
+[exit 2; expected 2]
+$ $REPO/skills/empirical-research/scripts/series.py $SCRATCH/invalid.csv --unit ms
+usage: series.py [-h] [--value VALUE] [--limit LIMIT] --unit UNIT
+                 [--runs RUNS]
+                 csv
+series.py: error: line 2: wrong column count
+
+[exit 2; expected 2]
+$ $REPO/skills/empirical-research/scripts/series.py $REPO/skills/empirical-research/references/series.csv --unit ms --runs 4
+usage: series.py [-h] [--value VALUE] [--limit LIMIT] --unit UNIT
+                 [--runs RUNS]
+                 csv
+series.py: error: expected 4 runs, observed 3
+
+[exit 2; expected 2]
+$ $REPO/skills/empirical-research/scripts/series.py $REPO/skills/empirical-research/references/series.csv --unit ' '
+usage: series.py [-h] [--value VALUE] [--limit LIMIT] --unit UNIT
+                 [--runs RUNS]
+                 csv
+series.py: error: specify a time unit
+
+[exit 2; expected 2]
+ASSERT PASS: invalid events, gaps, duplicates and missing runs each fail for the stated reason
+$ $REPO/skills/empirical-research/scripts/series.py $SCRATCH/invalid.csv --unit ms
+usage: series.py [-h] [--value VALUE] [--limit LIMIT] --unit UNIT
+                 [--runs RUNS]
+                 csv
+series.py: error: line 3: expected a finite nonnegative duration, got 'n/a'
+
+[exit 2; expected 2]
+ASSERT PASS: invalid numeric event data names the series row

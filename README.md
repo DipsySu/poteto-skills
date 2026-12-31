@@ -1,6 +1,6 @@
 # poteto-skills
 
-Agent skills for Claude Code and Cursor that push their own output up the inverted pyramid. Each skill is prose, but what it leaves behind is a script, a lint rule, a test, a model check, or a type, so the next agent gets a check that fails instead of an instruction it can skip.
+Agent skills for Claude Code, Cursor and Codex that push their own output up the inverted pyramid. Each skill is prose, but what it leaves behind is a script, a lint rule, a test, a model check, or a type, so the next agent gets a check that fails instead of an instruction it can skip.
 
 Built on [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan ([@poteto](https://x.com/poteto)), MIT licensed. The skills here adapt pstack's ideas in new words and add deterministic helper scripts. See [Credits](#credits).
 
@@ -17,6 +17,9 @@ From Lauren Tan's [post](https://x.com/poteto/status/2111133080526495985) (S1 in
 
 | Skill | Use it for | Leaves behind |
 |---|---|---|
+| [`/design-principles`](skills/design-principles/SKILL.md) | learning recurring tradeoffs and checking delegation | scoped principles, a decision inbox and blind replay by source and kind |
+| [`/project-goals`](skills/project-goals/SKILL.md) | defining success across subsystems | per-outcome checks for breaches, missing targets and missing observations |
+| [`/empirical-research`](skills/empirical-research/SKILL.md) | deciding whether an idea is worth pursuing | matched gains or first and later event timings, sensitivity and a decision |
 | [`/create-verification-skill`](skills/create-verification-skill/SKILL.md) | an app agents can't yet launch, drive, and prove | `verify-<app>/` with asserted HTTP/CLI recipes, write read-backs, and a `control.sh` harness (launch, doctor, drive, evidence, cleanup, prove) |
 | [`/maintain-verification-skill`](skills/maintain-verification-skill/SKILL.md) | keeping that map honest, daily | a drift report (exit 1), a live pass, at most one PR |
 | [`/correct`](skills/correct/SKILL.md) | mistakes agents repeat | mistake classes from history, `patlint` rules proven on past mistakes, an enforced rule table |
@@ -28,18 +31,32 @@ From Lauren Tan's [post](https://x.com/poteto/status/2111133080526495985) (S1 in
 
 [MAPPING.md](MAPPING.md) maps each skill to its upstream sources and lists every helper script.
 
+## Three project skills
+
+These are independent implementations of [Lauren Tan’s proposal](https://x.com/poteto/status/2137630422595231887). The Chinese examples use a fictional task manager. Can a faster save justify losing a confirmed task?
+
+1. [Write the decision](skills/design-principles/references/PRINCIPLES.md) with its scope and exception. Withhold later choices to test it.
+2. [Define success](skills/project-goals/references/GOALS.md) for the user and storage subsystem, including the cost of a lost write.
+3. [Test an idea](skills/empirical-research/references/experiment.md) against both. All three pairs improve by 48 ms, yet one confirmed task disappears. Reject early acknowledgement.
+
+When a choice needs the user's judgment, the skills ask in the conversation and leave what is still unanswered in one [decision inbox](skills/design-principles/references/DECISION-INBOX.md). Continue independent checks. Unanswered choices stay open. The skills read replies when invoked and run no background service.
+
+Each skill can run alone. Name the one you want, because Codex 0.180 shows the model skill names without their descriptions by default. In Codex try `$design-principles 根据最近的评审提炼存储取舍，标出还需要我确认的部分`, `$project-goals 定义保存体验和持久化的验收指标`, or `$empirical-research 验证提前确认保存是否值得做`.
+
 ## Install
 
 ```bash
 git clone <this repo> poteto-skills && cd poteto-skills
 ./install.sh --dry-run            # see what it would do
 ./install.sh                      # symlink every skill into ~/.claude/skills and ~/.cursor/skills
+./install.sh --target codex --decisions-only  # just the three project skills
 ./install.sh --copy --target claude
 ./install.sh --project ~/code/app # into ~/code/app/.claude/skills and ~/code/app/.cursor/skills
-./install.sh --uninstall          # removes only what install.sh created
+./install.sh --uninstall          # removes only what install.sh created, in the default targets
+./install.sh --uninstall --target codex --decisions-only  # a Codex install needs its own --target
 ```
 
-`install.sh` only creates, updates, or removes entries named after this collection's skills, and it leaves anything it didn't install alone (for example `~/.claude/skills/synced`). Install all skills together: `feedback-to-architecture` reuses `correct`'s scripts, and `maintain-verification-skill` reuses `create-verification-skill`'s.
+`install.sh` only creates, updates, or removes entries named after this collection's skills, and it leaves anything it didn't install alone (for example `~/.claude/skills/synced`). For Codex, use `--target codex` for user skills or add `--project DIR` for `DIR/.agents/skills`. User skills go to `$CODEX_HOME/skills` (default `~/.codex/skills`), the directory Codex's bundled skill-installer also uses. `--uninstall` only looks in the targets you name, so repeat the `--target` and `--project` you installed with. Install the older workflows together. The `feedback-to-architecture` skill reuses `correct`'s scripts, and `maintain-verification-skill` reuses `create-verification-skill`'s.
 
 Requirements: Python 3.11+ (developed on 3.13) using the stdlib only, bash, and git. `gh` is optional, for reading PR comments. The curator also uses `curl` and, for its online steps, the `claude` CLI; panel mode uses the CLIs configured in [panel.json](skills/curator/references/panel.json). TLA+ needs Java and `tla2tools.jar`; without them, `formal-verification` falls back to its stdlib `bounded_check.py`.
 
@@ -61,7 +78,7 @@ Then invoke a skill by name in your agent, for example `/correct agents keep wri
 skills/<name>/SKILL.md        frontmatter (name, description) + agent-facing body + Sources footer
 skills/<name>/scripts/        executable helpers, stdlib Python or bash, all with --help
 skills/<name>/references/     templates and worked examples
-install.sh                    symlink or copy into Claude Code / Cursor skill dirs
+install.sh                    symlink or copy into Claude Code / Cursor / Codex skill dirs
 research/                     NOTES.md (source inventory) and verbatim upstream snapshots
 examples/todo-app/            example repo the helpers are exercised against
 scripts/verify.sh             the collection's self-check; scripts/run-examples.sh runs every helper for real
@@ -76,7 +93,7 @@ The ideas, structure, and much of the vocabulary come from [pstack](https://gith
 
 ```bash
 ./examples/build-todo-app.sh           # build ignored examples/todo-app/, including its dated git history
-./scripts/run-examples.sh             # fresh scratch build; exercise all eight skills serially
+./scripts/run-examples.sh             # fresh scratch build; exercise all eleven skills serially
 ./scripts/verify.sh                   # packaging, syntax, installer, app tests, saved example results
 ./scripts/verify.sh --run-examples    # regenerate example results first
 python3 scripts/check_docs.py         # helper paths/flags, links, counts, every source citation
@@ -87,4 +104,4 @@ The docs check reads README.md, MAPPING.md, and first-party `skills/*/SKILL.md`.
 
 The builder uses committed source plus explicit history edits, fixed dates and identity; repeated builds produce the same commit IDs. It refuses a nonempty destination. The outer repo ignores `examples/todo-app/`; no nested `.git` files or gitlinks are stored. Pass a new destination to the builder to make another copy.
 
-Each run uses `${TMPDIR:-/tmp}/poteto-examples-<run-id>` and removes its scratch directory after copying reports to `logs/examples/`. Use `--keep-scratch` for diagnosis. `summary.json` records every skill's status and assertions; `artifacts/<skill>/` retains the generated verification skill, live evidence when available, plans, model traces, and curator proposals. The curator example uses a local fake upstream with no remote or network access. Live checks require permission to open localhost sockets; denied sockets remain failures in the summary and verification gate.
+Each run uses `${TMPDIR:-/tmp}/poteto-examples-<run-id>` and removes its scratch directory after copying reports to `logs/examples/`. Use `--keep-scratch` for diagnosis. A run inside your working checkout rewrites about 80 tracked files under `logs/examples/` and records absolute local paths. To refresh a few records, run it in a copy, replace the copy's path with `$REPO` and the scratch path with `$SCRATCH`, then merge only those logs and their `summary.json` entries. `summary.json` records every skill's status and assertions; `artifacts/<skill>/` retains the generated verification skill, live evidence when available, plans, model traces, and curator proposals. The curator example uses a local fake upstream with no remote or network access. Live checks require permission to open localhost sockets; denied sockets remain failures in the summary and verification gate.

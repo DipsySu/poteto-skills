@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise all eight skills serially against a freshly built, isolated todo repo."""
+"""Exercise all skills serially against a freshly built, isolated todo repo."""
 import argparse
 from contextlib import contextmanager
 import hashlib
@@ -911,9 +911,11 @@ class Handler(BaseHTTPRequestHandler):
                                *explicit_root, *mode, str(target)]
                     result = subprocess.run(command, cwd=root, env=env, capture_output=True, text=True, timeout=10)
                     self.log.write(result.stdout + result.stderr)
-                    if (result.returncode != 2 or 'git' not in result.stderr.lower()
-                            or 'missing.git' not in result.stderr or 'Traceback' in result.stderr
-                            or baseline.read_text() != original):
+                    # Git's reason differs by build: the target path, the gitfile path, or "(null)".
+                    # Each starts with "fatal:", so require that much of git's own diagnostic.
+                    if (result.returncode != 2 or 'git lookup failed; refusing filesystem fallback' not in result.stderr
+                            or 'git rev-parse --show-toplevel' not in result.stderr or 'Traceback' in result.stderr
+                            or 'fatal:' not in result.stderr or baseline.read_text() != original):
                         failures.append((command, result.returncode, result.stderr, baseline.read_text()))
                     baseline.write_text(original)
         self.ensure(not failures, f'git failure inside a worktree exits 2 without adopting any baseline hits: {failures}')
@@ -2775,6 +2777,281 @@ properties = {"copy": (sampled_from([" title "]), check)}
         self.ensure('rare: fail (2 of 3 generated inputs rejected before the counterexample)' in output,
                     '--expect-fail accepts that counterexample, and the report counts the rejections before it')
 
+    def rejects(self, reason, *argv):
+        """Require exit 2 for the stated reason; a different check rejecting the input does not count."""
+        if reason not in self.run(*argv, expected=2):
+            raise AssertionError(f"{shlex.join(map(str, argv))}: rejected without {reason!r}; see {self.name}.log")
+
+    def decisions(self):
+        """Exercise the three standalone checks on the same save-confirmation example."""
+        def ascii_report(*args, expected=0):
+            normal = self.json(*args, expected=expected)
+            escaped = self.json(*args, expected=expected, env=dict(self.env, PYTHONIOENCODING='ascii'))
+            self.ensure(escaped == normal, f'{args[0].name} preserves JSON and exit status on ASCII terminals')
+            readable = self.run(*args, expected=expected, env=dict(self.env, PYTHONIOENCODING='utf-8'))
+            self.ensure('\\u' not in readable and not readable.isascii(), f'{args[0].name} prints Chinese unescaped on UTF-8 terminals')
+            closed = self.run('sh', '-c', 'exec "$@" >&-', 'sh', *args, expected=expected)
+            self.ensure('Traceback' not in closed, f'{args[0].name} still exits with its verdict when stdout is closed')
+
+        with self.case('design-principles'):
+            replay = self.script(self.name, 'replay.py')
+            refs = replay.parent.parent/'references'
+            labels = refs/'labels.csv'
+            localized = self.scratch/'localized.csv'
+            localized.write_text(labels.read_text().replace('persistence', '持久化'), encoding='utf-8')
+            ascii_report(replay, refs/'predictions.csv', localized, expected=1)
+            report = self.json(replay, refs/'predictions.csv', labels, expected=1)
+            self.ensure({row['case']: row['outcome'] for row in report['misses']} ==
+                        {'save-02': 'wrong', 'sync-01': 'abstained'},
+                        'each mismatch distinguishes a wrong answer from an abstention')
+            self.ensure(report['by_kind']['persistence'] == dict(cases=2, correct=1, wrong=1, abstained=0, kept=0)
+                        and report['by_kind']['sync']['abstained'] == 1 and len(report['misses']) == 2,
+                        'a miss and an abstention remain visible in their own decision classes')
+            self.ensure(report['human_confirmed'] == dict(cases=1, correct=1, wrong=0, abstained=0, kept=0)
+                        and report['by_source']['history']['by_kind']['persistence']['wrong'] == 1
+                        and report['by_source']['draft']['total']['abstained'] == 1,
+                        'only confirmed choices inform user preference agreement')
+            legacy = self.scratch/'legacy.csv'
+            legacy.write_text(''.join(line.rsplit(',', 1)[0]+'\n' for line in labels.read_text().splitlines()))
+            unspecified = self.json(replay, refs/'predictions.csv', legacy, expected=1)
+            self.ensure(unspecified['human_confirmed'] is None
+                        and unspecified['by_source']['unspecified']['total']['cases'] == 3,
+                        'legacy cases retain their outcomes without implying confirmation')
+            for bad in ['implicit', '', 'Human']:
+                legacy.write_text(labels.read_text().replace(',human', ',' + bad))
+                reason = 'use human, history, draft or unspecified for source' if bad else 'supply all 4 fields'
+                self.rejects(reason, replay, refs/'predictions.csv', legacy)
+            self.ensure(True, 'unrecognized and empty sources each fail for the specified reason')
+            frozen = self.scratch/'predictions.csv'
+            rows = 'case,choice,rule\nsave-01,A,P1\nsave-02,B,P1\nsync-01,B,P2\n'
+            frozen.write_text(rows)
+            self.ensure(not self.json(replay, frozen, labels)['misses'], 'all held-out decisions match')
+            frozen.write_text(rows.replace('sync-01,B', 'sync-01,？'), encoding='utf-8')
+            self.ensure(self.json(replay, frozen, labels, expected=1)['by_kind']['sync']['abstained'] == 1,
+                        'a full-width question mark abstains in a prediction')
+            legacy.write_text(labels.read_text().replace(',B,draft', ',？,draft'), encoding='utf-8')
+            self.rejects('keep unlabelled cases outside the evaluation', replay, frozen, legacy)
+            self.ensure(True, 'a full-width question mark is rejected as an unlabelled answer')
+            for data, reason in [
+                (rows+'sync-01,B,P2\n', 'duplicate case sync-01'),
+                (rows.replace('sync-01', 'sync-02'), 'unmatched case IDs'),
+                (rows.replace('choice,rule', 'choice'), 'expected case,choice,rule'),
+                ('case,choice,rule\n', 'supply at least one case'),
+            ]:
+                frozen.write_text(data)
+                self.rejects(reason, replay, frozen, labels)
+            self.ensure(True, 'duplicate, unmatched, malformed and missing predictions fail for distinct reasons')
+            frozen.write_text('case,choice,rule\nL1,kept,P1\nL2,kept,P1\n')
+            legacy.write_text('case,kind,choice,source\nL1,persistence,kept,human\nL2,persistence,overruled,human\n')
+            verdicts = self.json(replay, frozen, legacy, expected=1)
+            legacy.write_text(legacy.read_text().replace('overruled', 'kept'))
+            approved = self.json(replay, frozen, legacy)
+            self.ensure(verdicts['human_confirmed'] == dict(cases=2, correct=0, wrong=1, abstained=0, kept=1)
+                        and approved['human_confirmed'] == dict(cases=2, correct=0, wrong=0, abstained=0, kept=2)
+                        and not approved['misses'],
+                        'a kept call is counted apart from correct predictions and an overruled call is a miss')
+
+        with self.case('project-goals'):
+            score = self.script(self.name, 'score_goals.py')
+            refs = score.parent.parent/'references'
+            goals = refs/'GOALS.md'
+            ascii_report(score, goals, refs/'observations.csv', expected=1)
+            snapshot = self.scratch/'observations.csv'
+            report = self.json(score, goals, refs/'observations.csv', expected=1)
+            self.ensure(report['breaches'] == ['R1'] and report['metrics']['G1']['status'] == 'met',
+                        'one lost task blocks a faster save')
+            rows = 'id,value,unit\nG1,100,ms\nD1,50,ms\n'
+            snapshot.write_text(rows)
+            report = self.json(score, goals, snapshot, expected=1)
+            self.ensure(report['status'] == 'incomplete' and report['unknown'] == ['R1'],
+                        'a missing correctness measurement cannot count as zero errors')
+            self.ensure(report['missing']['observation'] == ['R1'] and not report['missing']['target']
+                        and report['by_outcome']['G1']['unknown_guardrails'] == ['R1'],
+                        'distinguish an unobserved guardrail from an unset target')
+            complete = rows+'R1,0,count\n'
+            snapshot.write_text(complete)
+            self.ensure(self.json(score, goals, snapshot)['status'] == 'met', 'inclusive thresholds count')
+            revised = self.scratch/'revised.md'
+            revised.write_text(goals.read_text().replace(
+                '<!-- /goals -->', '| G2 | outcome | - | restore | ms | 20 | ? | `trace \\| grep restore` |\n<!-- /goals -->'))
+            self.ensure(self.json(score, revised, snapshot, expected=1)['metrics']['G2']['measure'] == '`trace | grep restore`',
+                        'the escaped pipe in a measuring command stays inside its cell')
+            revised.write_text(goals.read_text().replace('140 | <=100', '140 | ?'))
+            snapshot.write_text(complete.replace('G1,100,ms', 'G1,500,ms'))
+            report = self.json(score, revised, snapshot, expected=1)
+            self.ensure(report['metrics']['G1']['status'] == 'unknown' and report['missing']['target'] == ['G1'],
+                        'a worse observation with no target stays unknown regardless of baseline')
+            revised.write_text(goals.read_text().replace('count | 0 | <=0', 'count | ? | <=0'))
+            report = self.json(score, revised, refs/'observations.csv', expected=1)
+            self.ensure(report['status'] == 'guardrail_breach' and report['metrics']['R1']['missing'] == ['baseline']
+                        and report['by_outcome']['G1']['breaches'] == ['R1'],
+                        'a missing baseline cannot hide an observed breach')
+            snapshot.write_text(complete)
+            revised.write_text(goals.read_text().replace('| 140 |', '| ? |'))
+            self.ensure(self.json(score, revised, snapshot, expected=1)['metrics']['G1']['status'] == 'unknown',
+                        'a value inside the target is not met while its baseline is missing')
+            revised.write_text(goals.read_text().replace(
+                '`python3 bench/save_replay.py --metric confirm_p95`', '？'), encoding='utf-8')
+            self.ensure(self.json(score, revised, snapshot, expected=1)['missing']['measure'] == ['G1'],
+                        'a full-width question mark counts as a missing measure')
+            snapshot.write_text(complete.replace('G1,100', 'G1,？'), encoding='utf-8')
+            self.ensure(self.json(score, goals, snapshot, expected=1)['missing']['observation'] == ['G1'],
+                        'a full-width question mark counts as a missing observation')
+            extra = ('| D2 | driver | G2 | queue | ms | ? | ? | ? |\n'
+                     '| G2 | outcome | - | restore | ms | 20 | ? | time restore |\n')
+            revised.write_text(goals.read_text().replace('<!-- /goals -->', extra+'<!-- /goals -->'))
+            snapshot.write_text(complete+'G2,18,ms\n')
+            report = self.json(score, revised, snapshot, expected=1)
+            group = report['by_outcome']['G2']
+            self.ensure(report['missing']['target'] == ['D2', 'G2'] and report['metrics']['G2']['missing'] == ['target']
+                        and report['metrics']['D2']['missing'] == ['baseline', 'target', 'measure', 'observation']
+                        and not group['has_guardrail'] and group['unknown_drivers'] == ['D2']
+                        and report['by_outcome']['G1']['has_guardrail'],
+                        'a measured outcome can lack a target and a guardrail independently of another outcome')
+            snapshot.write_text(complete.replace('50,ms', '51,ms'))
+            group = self.json(score, goals, snapshot, expected=1)['by_outcome']['G1']
+            self.ensure(group['status'] == 'met' and group['missed_drivers'] == ['D1'],
+                        'a driver miss does not turn into a missed outcome')
+            snapshot.write_text(complete.replace('100,ms', '101,ms'))
+            self.ensure(self.json(score, goals, snapshot, expected=1)['missed'] == ['G1'],
+                        'a subsystem win cannot hide an outcome miss')
+            revised.write_text(goals.read_text().replace('<=100', '>=100'))
+            snapshot.write_text(complete)
+            equal = self.json(score, revised, snapshot)['metrics']['G1']['status']
+            snapshot.write_text(complete.replace('G1,100,ms', 'G1,99,ms'))
+            below = self.json(score, revised, snapshot, expected=1)['missed']
+            self.ensure(equal == 'met' and below == ['G1'], 'a minimum includes the boundary and rejects a smaller value')
+            for data, reason in [
+                (complete.replace('100,ms', '100,s'), 'G1: expected unit ms, got s'),
+                (complete.replace('100,ms', 'NaN,ms'), 'expected a finite number'),
+                (complete+'R1,0,count\n', 'unknown or duplicate metric: R1'),
+                (complete.replace('value,unit', 'value'), 'expected header id,value,unit'),
+                (complete.replace('D1,50,ms', 'D1,50'), 'expected three columns'),
+            ]:
+                snapshot.write_text(data)
+                self.rejects(reason, score, goals, snapshot)
+            snapshot.write_text(complete)
+            broken = self.scratch/'bad-goals.md'
+            broken.write_text(goals.read_text().replace('| 80 |', '| 80 ms |'))
+            self.ensure('D1 Baseline:' in self.run(score, broken, snapshot, expected=2),
+                        'an invalid threshold in the goals table identifies the metric and column')
+            snapshot.write_text(complete.replace('D1,50', 'D1,4 3'))
+            self.ensure('observations line 3 (D1):' in self.run(score, goals, snapshot, expected=2),
+                        'an invalid observation identifies the row and metric')
+            snapshot.write_text(complete)
+            for old, new, reason in [
+                ('driver | G1', 'driver | D1', 'link D1 directly to an existing outcome'),
+                ('<!-- /goals -->', '', 'put one table between'),
+                ('| 140 |', '| |', 'expected eight nonempty pipe-delimited cells'),
+                ('| --- |', '| === |', 'use the header and separator'),
+                ('| D1 |', '| G1 |', 'give every metric a unique ID'),
+                ('| driver |', '| unknown |', 'use outcome, driver or guardrail'),
+                ('<=50', '50', 'write the target as ?, <=N or >=N'),
+                ('outcome | -', 'outcome | D1', 'use - for the parent of a project outcome'),
+            ]:
+                broken.write_text(goals.read_text().replace(old, new, 1))
+                self.rejects(reason, score, broken, snapshot)
+            self.ensure(True, 'invalid observations, goal definitions and parent links fail for the stated reason')
+
+        with self.case('empirical-research'):
+            paired = self.script(self.name, 'paired.py')
+            runs = paired.parent.parent/'references/runs.csv'
+            localized = self.scratch/'localized-pairs.csv'
+            localized.write_text(runs.read_text().replace('a,141', '甲,141'), encoding='utf-8')
+            ascii_report(paired, localized, '--pairs', 3, '--direction', 'lower', '--min-gain', 30, '--noise', 5)
+            def compare(path, direction, gain, noise, expected):
+                return self.json(paired, path, '--pairs', '3', '--direction', direction,
+                                 '--min-gain', gain, '--noise', noise, expected=expected)
+            report = compare(runs, 'lower', 30, 5, 0)
+            full_width = self.scratch/'full-width.csv'
+            full_width.write_text(runs.read_text().replace('141', '１４１'), encoding='utf-8')
+            self.ensure(compare(full_width, 'lower', 30, 5, 0) == report,
+                        'Unicode decimal digits represent the same measured value')
+            self.ensure(report['bounds'] == [43, 53], 'the reported bounds include both sides of the noise margin')
+            self.ensure(report['verdict'] == 'supported' and report['median_gain'] == 48,
+                        'paired latency gain is consistent even though the separate guardrail fails')
+            self.ensure(compare(runs, 'higher', 30, 5, 1)['verdict'] == 'below_target',
+                        'reversing the direction refutes the claim')
+            self.ensure(compare(runs, 'lower', 48, 5, 1)['verdict'] == 'inconclusive',
+                        'the error bound straddles the required gain')
+            decimal = self.scratch/'decimal-pairs.csv'
+            decimal.write_text('pair,baseline,candidate\na,0.2,0.3\nb,0.2,0.3\nc,0.2,0.3\n')
+            self.ensure(compare(decimal, 'higher', '0.1', 0, 0)['median_gain'] == 0.1,
+                        'exact decimal gains at the declared boundary pass')
+            invalid = self.scratch/'invalid.csv'
+            trials = runs.read_text()
+            for data, reason in [
+                (trials.replace('c,', 'a,'), 'duplicate pair a'),
+                (trials.replace('141', 'inf'), 'expected a finite number'),
+                (trials.rsplit('c,', 1)[0], 'planned 3 pairs, observed 2'),
+                (trials.replace('pair,baseline', 'id,baseline'), 'expected header pair,baseline,candidate'),
+                (trials.replace('a,141,93', 'a,141'), 'need a pair ID and both observations'),
+                (trials.replace('141', 'fast'), 'expected a number'),
+            ]:
+                invalid.write_text(data)
+                self.rejects(reason, paired, invalid, '--pairs', 3, '--direction', 'lower',
+                             '--min-gain', 30, '--noise', 5)
+            self.ensure(True, 'invalid headers, rows, duplicate or missing pairs fail for distinct reasons')
+            invalid.write_text(runs.read_text().replace('b,138,90', 'b,fast,90'))
+            self.ensure('line 3:' in self.run(paired, invalid, '--pairs', 3, '--direction', 'lower',
+                                              '--min-gain', 30, '--noise', 5, expected=2),
+                        'invalid numeric trial data names the pair row')
+            for flag, value in [('--pairs', 1), ('--min-gain', 0), ('--noise', -1)]:
+                options = {'--pairs': 3, '--direction': 'lower', '--min-gain': 30, '--noise': 5, flag: value}
+                self.rejects('use at least two pairs, a positive gain and nonnegative noise', paired, runs,
+                             *(part for option in options.items() for part in option))
+            self.ensure(True, 'a single pair, a zero gain and a negative noise bound are refused')
+            series = self.script(self.name, 'series.py')
+            sample = series.parent.parent/'references/series.csv'
+            localized = self.scratch/'localized-series.csv'
+            localized.write_text(sample.read_text().replace('\na,', '\n甲,'), encoding='utf-8')
+            ascii_report(series, localized, '--unit', 'ms')
+            report = self.json(series, sample, '--unit', 'ms', '--runs', 3)
+            self.ensure(report['first'] == dict(events=3, over_limit=3, median=13, p95=14)
+                        and report['later']['events'] == 6 and report['later']['over_limit'] == 0
+                        and report['pooled']['over_limit'] == 3,
+                        'first and later observations use their own denominators and inclusive time limits')
+            self.ensure(report['pooled']['p95'] == 32 and report['median_run_p95'] == 13
+                        and report['p95_without_run'] == dict(a=32, b=32, c=13),
+                        'an influential run stays in the main result and is visible in sensitivity checks')
+            data = sample.read_text()
+            shuffled = self.scratch/'shuffled.csv'
+            shuffled.write_text('run,ordinal,ms,budget,note\n' + ''.join(
+                row+',ok\n' for row in reversed(data.splitlines()[1:])))
+            self.ensure(self.json(series, shuffled, '--value', 'ms', '--limit', 'budget', '--unit', 'ms') == report,
+                        'event order follows explicit ordinals even in a wider, shuffled table')
+            shuffled.write_text('run,ordinal,value,limit\na,1,0.3,0.3\nb,1,0.30000000000000001,0.3\n')
+            one = self.json(series, shuffled, '--unit', 's')
+            self.ensure(one['later']['events'] == 0 and one['later']['p95'] is None
+                        and one['first']['over_limit'] == 1,
+                        'a missing phase stays empty and decimal limits compare exactly')
+            long_run = 'run,ordinal,value,limit\n' + ''.join(
+                f'a,{n},{n},10\n' for n in range(1, 21)) + 'b,1,1,1\nb,2,1,1\n'
+            shuffled.write_text(long_run)
+            ranks = self.json(series, shuffled, '--unit', 'ms')
+            self.ensure(ranks['p95_without_run'] == dict(a=1, b=19) and ranks['pooled']['p95'] == 19,
+                        'nearest-rank P95 handles ties and an exact multiple of twenty')
+            for bad, reason in [
+                (data+'a,1,1,1\n', 'duplicate ordinal 1'),
+                (data.replace('a,2,8,10\n', ''), 'supply consecutive ordinals'),
+                (data.replace('a,1,12,10\n', ''), 'supply consecutive ordinals'),
+                (data.replace('a,1,12', 'a,1,NaN'), 'expected a finite nonnegative duration'),
+                (data.replace('a,1,12', 'a,1,-1'), 'expected a finite nonnegative duration'),
+                (data.replace('value,limit', 'value,value'), 'use distinct column names'),
+                (data.replace('12,10', '12,'), 'expected a finite nonnegative duration'),
+                (data.replace('a,1,12', 'a,0,12'), 'expected a run ID and a positive integer ordinal'),
+                (data.split('b,1,')[0], 'supply at least two runs'),
+                (data.replace('a,1,12,10', 'a,1,12'), 'wrong column count'),
+            ]:
+                invalid.write_text(bad)
+                self.rejects(reason, series, invalid, '--unit', 'ms')
+            self.rejects('expected 4 runs, observed 3', series, sample, '--unit', 'ms', '--runs', '4')
+            self.rejects('specify a time unit', series, sample, '--unit', ' ')
+            self.ensure(True, 'invalid events, gaps, duplicates and missing runs each fail for the stated reason')
+            invalid.write_text(data.replace('a,2,8,10', 'a,2,n/a,10'))
+            self.ensure('line 3:' in self.run(series, invalid, '--unit', 'ms', expected=2),
+                        'invalid numeric event data names the series row')
+
     def docs(self):
         """Mutate a disposable collection; keep doc checks under curator's key."""
         root = self.scratch/'docs'
@@ -2817,8 +3094,12 @@ properties = {"copy": (sampled_from([" title "]), check)}
                 'inline links with titles still validate their destination')
         changed('README.md', lambda t: t+'\n[dead](<missing-file.md> "title")\n', 'broken relative link',
                 'angle destinations with titles still validate their destination')
-        changed('README.md', lambda t: t.replace('all eight skills', 'all nine skills'), 'skill count claims 9',
+        changed('README.md', lambda t: t+'\nTry all 999 skills.\n', 'skill count claims 999',
                 'a stale whole-set skill count fails against the tree')
+        words = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen'.split()
+        now = len(SKILLS)
+        changed('README.md', lambda t: t.replace(f'all {words[now]} skills', f'all {words[now+1]} skills'),
+                f'skill count claims {now+1}', 'a stale spelled-out skill count fails against the tree')
         changed('README.md', lambda t: t+'\nThe sources S1-S22 cover the collection.\n', 'source range differs',
                 'an explicit source range must match the entire NOTES inventory')
         changed('skills/sharpen/SKILL.md', lambda t: t+'\nS7 and S999\n', 'unknown source citation: S999',
@@ -2874,10 +3155,12 @@ properties = {"copy": (sampled_from([" title "]), check)}
         notes = root/'research/NOTES.md'
         original = notes.read_text()
         try:
-            notes.write_text(original+'\n| S24 | Local fixture source | checked |\n')
-            changed('skills/sharpen/SKILL.md', lambda t: re.sub(r'\bS\d+\b', 'S24', t), None,
-                    'adding S24 to NOTES allows a skill citing only S24 without editing checker code')
-            changed('README.md', lambda t: t+'\nSources S1-S23\n', 'source range differs',
+            last = max(int(n) for n in re.findall(r'^\| S(\d+) \|', original, re.M))
+            new_id = f'S{last+1}'
+            notes.write_text(original+f'\n| {new_id} | Local fixture source | checked |\n')
+            changed('skills/sharpen/SKILL.md', lambda t: re.sub(r'\bS\d+\b', new_id, t), None,
+                    'adding a source to NOTES allows a skill citing only that source without editing checker code')
+            changed('README.md', lambda t: t+f'\nSources S1-S{last}\n', 'source range differs',
                     'adding a source also invalidates any stale explicit whole-set range')
         finally:
             notes.write_text(original)
@@ -3683,7 +3966,7 @@ properties = {"copy": (sampled_from([" title "]), check)}
     def execute(self):
         print(f'Fresh scratch: {self.scratch}',flush=True)
         try:
-            for check in [self.create,self.maintain,self.correct,self.feedback,self.architect,self.sharpen,self.formal,self.curator]:
+            for check in [self.create,self.maintain,self.correct,self.feedback,self.architect,self.sharpen,self.decisions,self.formal,self.curator]:
                 check()
         finally:
             (self.logs/'summary.json').write_text(json.dumps(self.summary,indent=2)+'\n')

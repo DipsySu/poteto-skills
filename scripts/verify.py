@@ -6,12 +6,14 @@ import json
 import os
 from pathlib import Path
 import py_compile
+import shutil
 import subprocess
 import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
-EXPECTED = {'create-verification-skill','maintain-verification-skill','correct','feedback-to-architecture',
+DECISIONS = {'design-principles', 'project-goals', 'empirical-research'}
+EXPECTED = DECISIONS | {'create-verification-skill','maintain-verification-skill','correct','feedback-to-architecture',
             'architect','sharpen','formal-verification','curator'}
 
 
@@ -51,7 +53,7 @@ def main():
             spec = importlib.util.spec_from_file_location('verify_contract',ROOT/'skills/create-verification-skill/scripts/check_verify_skill.py')
             module = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(module)
-            require({p.name for p in skill_dirs} == EXPECTED, 'expected exactly the eight specified skills')
+            require({p.name for p in skill_dirs} == EXPECTED, f'expected {sorted(EXPECTED)}')
             for path in skill_dirs:
                 require((path/'SKILL.md').is_file(),f'{path}: missing SKILL.md')
                 text = (path/'SKILL.md').read_text()
@@ -60,7 +62,7 @@ def main():
                 require(fm.get('name')==path.name,f'{path}: name does not match directory')
                 desc = fm.get('description','')
                 require(desc and 'Use' in desc and f'/{path.name}' in desc,f'{path}: description needs Use and slash invocation')
-            return '8 valid skill frontmatters with invocation; source IDs checked by docs'
+            return f'{len(EXPECTED)} valid skill frontmatters with invocation; source IDs checked by docs'
         check('skill frontmatter',frontmatter)
 
         def scripts():
@@ -121,7 +123,63 @@ def main():
             require(all((project/'.cursor/skills'/name/'SKILL.md').is_file() for name in EXPECTED),'copy install incomplete')
             run(ROOT/'install.sh','--project',project,'--uninstall','--target','cursor')
             require(sentinel.read_text()=='unrelated','copy uninstall touched unrelated skill')
-            return 'temp HOME dry-run; project link/copy/uninstall preserve unrelated entries'
+            codex = temp/'custom-codex'
+            env['CODEX_HOME'] = str(codex)
+            trio = [ROOT/'install.sh', '--target', 'codex', '--decisions-only']
+            run(*trio, '--project', project, env=env)
+            links = project/'.agents/skills'
+            require({p.name for p in links.iterdir()} == DECISIONS and
+                    all((links/name).resolve() == ROOT/'skills'/name for name in DECISIONS),
+                    'project install must link only the three decision skills')
+            run(*trio, '--project', project, '--uninstall', env=env)
+            require(not any(links.iterdir()) and not codex.exists(), 'project install leaked into user skills')
+            run(*trio, '--copy', env=env)
+            require({p.name for p in (codex/'skills').iterdir()} == DECISIONS, 'custom user skills mismatch')
+            run(*trio, '--uninstall', env=env)
+            require(not any((codex/'skills').iterdir()), 'Codex uninstall left a copy behind')
+            # Without CODEX_HOME the user-level target is $HOME/.codex/skills; drop the variable so only the temporary HOME is written.
+            plain = {k: v for k, v in env.items() if k != 'CODEX_HOME'}
+            user = home/'.codex/skills'
+            names = lambda root: {p.name for p in root.iterdir()} if root.is_dir() else set()
+            run(ROOT/'install.sh', '--target', 'codex', '--dry-run', env=plain)
+            require(not list(home.iterdir()), 'Codex dry-run mutated temporary HOME')
+            run(ROOT/'install.sh', '--target', 'codex', env=plain)
+            require(names(user) == EXPECTED, 'without CODEX_HOME every skill belongs in $HOME/.codex/skills')
+            run(*trio, '--uninstall', env=plain)
+            require(names(user) == EXPECTED - DECISIONS, '--decisions-only uninstall must leave the other skills installed')
+            run(ROOT/'install.sh', '--target', 'codex', '--uninstall', env=plain)
+            require(not names(user), 'Codex uninstall left an entry in $HOME/.codex/skills')
+            run(ROOT/'install.sh', '--decisions-only', env=plain)
+            require(names(home/'.claude/skills') == DECISIONS == names(home/'.cursor/skills') and not names(user)
+                    and not (home/'.agents').exists(), '--decisions-only on the default targets must install only the three project skills there')
+            run(ROOT/'install.sh', '--decisions-only', '--uninstall', env=plain)
+            require(not names(home/'.claude/skills') and not names(home/'.cursor/skills'), 'default uninstall left a project skill behind')
+            def attempt(code, *argv):
+                result = subprocess.run([str(a) for a in argv], env=plain, capture_output=True, text=True, timeout=120)
+                require(result.returncode == code, f"{' '.join(map(str, argv))}: exit {result.returncode}, expected {code}\n{result.stderr}")
+                return result.stderr
+            for root, target in ((user, 'codex'), (home/'.cursor/skills', 'cursor')):
+                kept = [root/'mine/keep', root/'correct/keep']
+                for file in kept:
+                    file.parent.mkdir(parents=True, exist_ok=True)
+                    file.write_text('unrelated')
+                attempt(1, ROOT/'install.sh', '--target', target)
+                attempt(0, ROOT/'install.sh', '--target', target, '--uninstall')
+                require(names(root) == {'mine', 'correct'} and all(file.read_text() == 'unrelated' for file in kept),
+                        f'{target} install or uninstall touched an entry it did not create')
+            require('needs a directory' in attempt(2, ROOT/'install.sh', '--project', ''), 'an empty --project must not fall back to HOME')
+            # Use a disposable collection: without the guard this would delete the skills being installed.
+            clone = temp/'clone'
+            source = clone/'skills/sharpen/SKILL.md'
+            source.parent.mkdir(parents=True)
+            source.write_text('source')
+            shutil.copy2(ROOT/'install.sh', clone/'install.sh')
+            linked = temp/'linked'
+            (linked/'.claude').mkdir(parents=True)
+            (linked/'.claude/skills').symlink_to(clone/'skills')
+            attempt(0, clone/'install.sh', '--target', 'claude', '--project', linked, '--force')
+            require(source.is_file() and source.read_text() == 'source', '--force deleted the checkout it was installing from')
+            return 'temp HOME dry-run; Claude Code, Cursor and Codex link/copy/uninstall stay scoped and preserve unrelated entries'
         check('installer isolation',install)
 
         def example():
@@ -138,7 +196,7 @@ def main():
             file = ROOT/'logs/examples/summary.json'
             require(file.is_file(),'missing summary; run scripts/run-examples.sh')
             summary = json.loads(file.read_text())
-            require(set(summary)==EXPECTED,'summary must include exactly the eight skills')
+            require(set(summary)==EXPECTED,'summary must include exactly the expected skills')
             bad = []
             for name in sorted(EXPECTED):
                 entry = summary[name]
@@ -146,7 +204,7 @@ def main():
                     bad.append(name)
                 require((ROOT/f'logs/examples/{name}.log').is_file(),f'missing {name} execution log')
             require(not bad,'real example checks did not pass: '+', '.join(bad))
-            return 'all 8 skills have passing, nonempty assertion records and logs'
+            return f'all {len(EXPECTED)} skills have passing, nonempty assertion records and logs'
         check('example skill results',examples)
 
     print('| Check | Result | Detail |')

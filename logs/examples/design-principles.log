@@ -1,0 +1,816 @@
+scratch: $SCRATCH
+$ $REPO/skills/design-principles/scripts/replay.py $REPO/skills/design-principles/references/predictions.csv $SCRATCH/localized.csv
+{
+  "by_kind": {
+    "持久化": {
+      "cases": 2,
+      "correct": 1,
+      "wrong": 1,
+      "abstained": 0,
+      "kept": 0
+    },
+    "sync": {
+      "cases": 1,
+      "correct": 0,
+      "wrong": 0,
+      "abstained": 1,
+      "kept": 0
+    }
+  },
+  "by_source": {
+    "human": {
+      "total": {
+        "cases": 1,
+        "correct": 1,
+        "wrong": 0,
+        "abstained": 0,
+        "kept": 0
+      },
+      "by_kind": {
+        "持久化": {
+          "cases": 1,
+          "correct": 1,
+          "wrong": 0,
+          "abstained": 0,
+          "kept": 0
+        }
+      }
+    },
+    "history": {
+      "total": {
+        "cases": 1,
+        "correct": 0,
+        "wrong": 1,
+        "abstained": 0,
+        "kept": 0
+      },
+      "by_kind": {
+        "持久化": {
+          "cases": 1,
+          "correct": 0,
+          "wrong": 1,
+          "abstained": 0,
+          "kept": 0
+        }
+      }
+    },
+    "draft": {
+      "total": {
+        "cases": 1,
+        "correct": 0,
+        "wrong": 0,
+        "abstained": 1,
+        "kept": 0
+      },
+      "by_kind": {
+        "sync": {
+          "cases": 1,
+          "correct": 0,
+          "wrong": 0,
+          "abstained": 1,
+          "kept": 0
+        }
+      }
+    }
+  },
+  "human_confirmed": {
+    "cases": 1,
+    "correct": 1,
+    "wrong": 0,
+    "abstained": 0,
+    "kept": 0
+  },
+  "misses": [
+    {
+      "case": "save-02",
+      "outcome": "wrong",
+      "kind": "持久化",
+      "source": "history",
+      "rule": "P1",
+      "predicted": "A",
+      "expected": "B"
+    },
+    {
+      "case": "sync-01",
+      "outcome": "abstained",
+      "kind": "sync",
+      "source": "draft",
+      "rule": "scope",
+      "predicted": "?",
+      "expected": "B"
+    }
+  ]
+}
+
+[exit 1; expected 1]
+$ $REPO/skills/design-principles/scripts/replay.py $REPO/skills/design-principles/references/predictions.csv $SCRATCH/localized.csv
+{
+  "by_kind": {
+    "\u6301\u4e45\u5316": {
+      "cases": 2,
+      "correct": 1,
+      "wrong": 1,
+      "abstained": 0,
+      "kept": 0
+    },
+    "sync": {
+      "cases": 1,
+      "correct": 0,
+      "wrong": 0,
+      "abstained": 1,
+      "kept": 0
+    }
+  },
+  "by_source": {
+    "human": {
+      "total": {
+        "cases": 1,
+        "correct": 1,
+        "wrong": 0,
+        "abstained": 0,
+        "kept": 0
+      },
+      "by_kind": {
+        "\u6301\u4e45\u5316": {
+          "cases": 1,
+          "correct": 1,
+          "wrong": 0,
+          "abstained": 0,
+          "kept": 0
+        }
+      }
+    },
+    "history": {
+      "total": {
+        "cases": 1,
+        "correct": 0,
+        "wrong": 1,
+        "abstained": 0,
+        "kept": 0
+      },
+      "by_kind": {
+        "\u6301\u4e45\u5316": {
+          "cases": 1,
+          "correct": 0,
+          "wrong": 1,
+          "abstained": 0,
+          "kept": 0
+        }
+      }
+    },
+    "draft": {
+      "total": {
+        "cases": 1,
+        "correct": 0,
+        "wrong": 0,
+        "abstained": 1,
+        "kept": 0
+      },
+      "by_kind": {
+        "sync": {
+          "cases": 1,
+          "correct": 0,
+          "wrong": 0,
+          "abstained": 1,
+          "kept": 0
+        }
+      }
+    }
+  },
+  "human_confirmed": {
+    "cases": 1,
+    "correct": 1,
+    "wrong": 0,
+    "abstained": 0,
+    "kept": 0
+  },
+  "misses": [
+    {
+      "case": "save-02",
+      "outcome": "wrong",
+      "kind": "\u6301\u4e45\u5316",
+      "source": "history",
+      "rule": "P1",
+      "predicted": "A",
+      "expected": "B"
+    },
+    {
+      "case": "sync-01",
+      "outcome": "abstained",
+      "kind": "sync",
+      "source": "draft",
+      "rule": "scope",
+      "predicted": "?",
+      "expected": "B"
+    }
+  ]
+}
+
+[exit 1; expected 1]
+ASSERT PASS: replay.py preserves JSON and exit status on ASCII terminals
+$ $REPO/skills/design-principles/scripts/replay.py $REPO/skills/design-principles/references/predictions.csv $SCRATCH/localized.csv
+{
+  "by_kind": {
+    "持久化": {
+      "cases": 2,
+      "correct": 1,
+      "wrong": 1,
+      "abstained": 0,
+      "kept": 0
+    },
+    "sync": {
+      "cases": 1,
+      "correct": 0,
+      "wrong": 0,
+      "abstained": 1,
+      "kept": 0
+    }
+  },
+  "by_source": {
+    "human": {
+      "total": {
+        "cases": 1,
+        "correct": 1,
+        "wrong": 0,
+        "abstained": 0,
+        "kept": 0
+      },
+      "by_kind": {
+        "持久化": {
+          "cases": 1,
+          "correct": 1,
+          "wrong": 0,
+          "abstained": 0,
+          "kept": 0
+        }
+      }
+    },
+    "history": {
+      "total": {
+        "cases": 1,
+        "correct": 0,
+        "wrong": 1,
+        "abstained": 0,
+        "kept": 0
+      },
+      "by_kind": {
+        "持久化": {
+          "cases": 1,
+          "correct": 0,
+          "wrong": 1,
+          "abstained": 0,
+          "kept": 0
+        }
+      }
+    },
+    "draft": {
+      "total": {
+        "cases": 1,
+        "correct": 0,
+        "wrong": 0,
+        "abstained": 1,
+        "kept": 0
+      },
+      "by_kind": {
+        "sync": {
+          "cases": 1,
+          "correct": 0,
+          "wrong": 0,
+          "abstained": 1,
+          "kept": 0
+        }
+      }
+    }
+  },
+  "human_confirmed": {
+    "cases": 1,
+    "correct": 1,
+    "wrong": 0,
+    "abstained": 0,
+    "kept": 0
+  },
+  "misses": [
+    {
+      "case": "save-02",
+      "outcome": "wrong",
+      "kind": "持久化",
+      "source": "history",
+      "rule": "P1",
+      "predicted": "A",
+      "expected": "B"
+    },
+    {
+      "case": "sync-01",
+      "outcome": "abstained",
+      "kind": "sync",
+      "source": "draft",
+      "rule": "scope",
+      "predicted": "?",
+      "expected": "B"
+    }
+  ]
+}
+
+[exit 1; expected 1]
+ASSERT PASS: replay.py prints Chinese unescaped on UTF-8 terminals
+$ sh -c 'exec "$@" >&-' sh $REPO/skills/design-principles/scripts/replay.py $REPO/skills/design-principles/references/predictions.csv $SCRATCH/localized.csv
+
+[exit 1; expected 1]
+ASSERT PASS: replay.py still exits with its verdict when stdout is closed
+$ $REPO/skills/design-principles/scripts/replay.py $REPO/skills/design-principles/references/predictions.csv $REPO/skills/design-principles/references/labels.csv
+{
+  "by_kind": {
+    "persistence": {
+      "cases": 2,
+      "correct": 1,
+      "wrong": 1,
+      "abstained": 0,
+      "kept": 0
+    },
+    "sync": {
+      "cases": 1,
+      "correct": 0,
+      "wrong": 0,
+      "abstained": 1,
+      "kept": 0
+    }
+  },
+  "by_source": {
+    "human": {
+      "total": {
+        "cases": 1,
+        "correct": 1,
+        "wrong": 0,
+        "abstained": 0,
+        "kept": 0
+      },
+      "by_kind": {
+        "persistence": {
+          "cases": 1,
+          "correct": 1,
+          "wrong": 0,
+          "abstained": 0,
+          "kept": 0
+        }
+      }
+    },
+    "history": {
+      "total": {
+        "cases": 1,
+        "correct": 0,
+        "wrong": 1,
+        "abstained": 0,
+        "kept": 0
+      },
+      "by_kind": {
+        "persistence": {
+          "cases": 1,
+          "correct": 0,
+          "wrong": 1,
+          "abstained": 0,
+          "kept": 0
+        }
+      }
+    },
+    "draft": {
+      "total": {
+        "cases": 1,
+        "correct": 0,
+        "wrong": 0,
+        "abstained": 1,
+        "kept": 0
+      },
+      "by_kind": {
+        "sync": {
+          "cases": 1,
+          "correct": 0,
+          "wrong": 0,
+          "abstained": 1,
+          "kept": 0
+        }
+      }
+    }
+  },
+  "human_confirmed": {
+    "cases": 1,
+    "correct": 1,
+    "wrong": 0,
+    "abstained": 0,
+    "kept": 0
+  },
+  "misses": [
+    {
+      "case": "save-02",
+      "outcome": "wrong",
+      "kind": "persistence",
+      "source": "history",
+      "rule": "P1",
+      "predicted": "A",
+      "expected": "B"
+    },
+    {
+      "case": "sync-01",
+      "outcome": "abstained",
+      "kind": "sync",
+      "source": "draft",
+      "rule": "scope",
+      "predicted": "?",
+      "expected": "B"
+    }
+  ]
+}
+
+[exit 1; expected 1]
+ASSERT PASS: each mismatch distinguishes a wrong answer from an abstention
+ASSERT PASS: a miss and an abstention remain visible in their own decision classes
+ASSERT PASS: only confirmed choices inform user preference agreement
+$ $REPO/skills/design-principles/scripts/replay.py $REPO/skills/design-principles/references/predictions.csv $SCRATCH/legacy.csv
+{
+  "by_kind": {
+    "persistence": {
+      "cases": 2,
+      "correct": 1,
+      "wrong": 1,
+      "abstained": 0,
+      "kept": 0
+    },
+    "sync": {
+      "cases": 1,
+      "correct": 0,
+      "wrong": 0,
+      "abstained": 1,
+      "kept": 0
+    }
+  },
+  "by_source": {
+    "unspecified": {
+      "total": {
+        "cases": 3,
+        "correct": 1,
+        "wrong": 1,
+        "abstained": 1,
+        "kept": 0
+      },
+      "by_kind": {
+        "persistence": {
+          "cases": 2,
+          "correct": 1,
+          "wrong": 1,
+          "abstained": 0,
+          "kept": 0
+        },
+        "sync": {
+          "cases": 1,
+          "correct": 0,
+          "wrong": 0,
+          "abstained": 1,
+          "kept": 0
+        }
+      }
+    }
+  },
+  "human_confirmed": null,
+  "misses": [
+    {
+      "case": "save-02",
+      "outcome": "wrong",
+      "kind": "persistence",
+      "source": "unspecified",
+      "rule": "P1",
+      "predicted": "A",
+      "expected": "B"
+    },
+    {
+      "case": "sync-01",
+      "outcome": "abstained",
+      "kind": "sync",
+      "source": "unspecified",
+      "rule": "scope",
+      "predicted": "?",
+      "expected": "B"
+    }
+  ]
+}
+
+[exit 1; expected 1]
+ASSERT PASS: legacy cases retain their outcomes without implying confirmation
+$ $REPO/skills/design-principles/scripts/replay.py $REPO/skills/design-principles/references/predictions.csv $SCRATCH/legacy.csv
+usage: replay.py [-h] predictions labels
+replay.py: error: save-01: use human, history, draft or unspecified for source
+
+[exit 2; expected 2]
+$ $REPO/skills/design-principles/scripts/replay.py $REPO/skills/design-principles/references/predictions.csv $SCRATCH/legacy.csv
+usage: replay.py [-h] predictions labels
+replay.py: error: $SCRATCH/legacy.csv:2: supply all 4 fields
+
+[exit 2; expected 2]
+$ $REPO/skills/design-principles/scripts/replay.py $REPO/skills/design-principles/references/predictions.csv $SCRATCH/legacy.csv
+usage: replay.py [-h] predictions labels
+replay.py: error: save-01: use human, history, draft or unspecified for source
+
+[exit 2; expected 2]
+ASSERT PASS: unrecognized and empty sources each fail for the specified reason
+$ $REPO/skills/design-principles/scripts/replay.py $SCRATCH/predictions.csv $REPO/skills/design-principles/references/labels.csv
+{
+  "by_kind": {
+    "persistence": {
+      "cases": 2,
+      "correct": 2,
+      "wrong": 0,
+      "abstained": 0,
+      "kept": 0
+    },
+    "sync": {
+      "cases": 1,
+      "correct": 1,
+      "wrong": 0,
+      "abstained": 0,
+      "kept": 0
+    }
+  },
+  "by_source": {
+    "human": {
+      "total": {
+        "cases": 1,
+        "correct": 1,
+        "wrong": 0,
+        "abstained": 0,
+        "kept": 0
+      },
+      "by_kind": {
+        "persistence": {
+          "cases": 1,
+          "correct": 1,
+          "wrong": 0,
+          "abstained": 0,
+          "kept": 0
+        }
+      }
+    },
+    "history": {
+      "total": {
+        "cases": 1,
+        "correct": 1,
+        "wrong": 0,
+        "abstained": 0,
+        "kept": 0
+      },
+      "by_kind": {
+        "persistence": {
+          "cases": 1,
+          "correct": 1,
+          "wrong": 0,
+          "abstained": 0,
+          "kept": 0
+        }
+      }
+    },
+    "draft": {
+      "total": {
+        "cases": 1,
+        "correct": 1,
+        "wrong": 0,
+        "abstained": 0,
+        "kept": 0
+      },
+      "by_kind": {
+        "sync": {
+          "cases": 1,
+          "correct": 1,
+          "wrong": 0,
+          "abstained": 0,
+          "kept": 0
+        }
+      }
+    }
+  },
+  "human_confirmed": {
+    "cases": 1,
+    "correct": 1,
+    "wrong": 0,
+    "abstained": 0,
+    "kept": 0
+  },
+  "misses": []
+}
+
+[exit 0; expected 0]
+ASSERT PASS: all held-out decisions match
+$ $REPO/skills/design-principles/scripts/replay.py $SCRATCH/predictions.csv $REPO/skills/design-principles/references/labels.csv
+{
+  "by_kind": {
+    "persistence": {
+      "cases": 2,
+      "correct": 2,
+      "wrong": 0,
+      "abstained": 0,
+      "kept": 0
+    },
+    "sync": {
+      "cases": 1,
+      "correct": 0,
+      "wrong": 0,
+      "abstained": 1,
+      "kept": 0
+    }
+  },
+  "by_source": {
+    "human": {
+      "total": {
+        "cases": 1,
+        "correct": 1,
+        "wrong": 0,
+        "abstained": 0,
+        "kept": 0
+      },
+      "by_kind": {
+        "persistence": {
+          "cases": 1,
+          "correct": 1,
+          "wrong": 0,
+          "abstained": 0,
+          "kept": 0
+        }
+      }
+    },
+    "history": {
+      "total": {
+        "cases": 1,
+        "correct": 1,
+        "wrong": 0,
+        "abstained": 0,
+        "kept": 0
+      },
+      "by_kind": {
+        "persistence": {
+          "cases": 1,
+          "correct": 1,
+          "wrong": 0,
+          "abstained": 0,
+          "kept": 0
+        }
+      }
+    },
+    "draft": {
+      "total": {
+        "cases": 1,
+        "correct": 0,
+        "wrong": 0,
+        "abstained": 1,
+        "kept": 0
+      },
+      "by_kind": {
+        "sync": {
+          "cases": 1,
+          "correct": 0,
+          "wrong": 0,
+          "abstained": 1,
+          "kept": 0
+        }
+      }
+    }
+  },
+  "human_confirmed": {
+    "cases": 1,
+    "correct": 1,
+    "wrong": 0,
+    "abstained": 0,
+    "kept": 0
+  },
+  "misses": [
+    {
+      "case": "sync-01",
+      "outcome": "abstained",
+      "kind": "sync",
+      "source": "draft",
+      "rule": "P2",
+      "predicted": "?",
+      "expected": "B"
+    }
+  ]
+}
+
+[exit 1; expected 1]
+ASSERT PASS: a full-width question mark abstains in a prediction
+$ $REPO/skills/design-principles/scripts/replay.py $SCRATCH/predictions.csv $SCRATCH/legacy.csv
+usage: replay.py [-h] predictions labels
+replay.py: error: sync-01: keep unlabelled cases outside the evaluation
+
+[exit 2; expected 2]
+ASSERT PASS: a full-width question mark is rejected as an unlabelled answer
+$ $REPO/skills/design-principles/scripts/replay.py $SCRATCH/predictions.csv $REPO/skills/design-principles/references/labels.csv
+usage: replay.py [-h] predictions labels
+replay.py: error: $SCRATCH/predictions.csv: duplicate case sync-01
+
+[exit 2; expected 2]
+$ $REPO/skills/design-principles/scripts/replay.py $SCRATCH/predictions.csv $REPO/skills/design-principles/references/labels.csv
+usage: replay.py [-h] predictions labels
+replay.py: error: unmatched case IDs: ['sync-01', 'sync-02']
+
+[exit 2; expected 2]
+$ $REPO/skills/design-principles/scripts/replay.py $SCRATCH/predictions.csv $REPO/skills/design-principles/references/labels.csv
+usage: replay.py [-h] predictions labels
+replay.py: error: $SCRATCH/predictions.csv: expected case,choice,rule
+
+[exit 2; expected 2]
+$ $REPO/skills/design-principles/scripts/replay.py $SCRATCH/predictions.csv $REPO/skills/design-principles/references/labels.csv
+usage: replay.py [-h] predictions labels
+replay.py: error: $SCRATCH/predictions.csv: supply at least one case
+
+[exit 2; expected 2]
+ASSERT PASS: duplicate, unmatched, malformed and missing predictions fail for distinct reasons
+$ $REPO/skills/design-principles/scripts/replay.py $SCRATCH/predictions.csv $SCRATCH/legacy.csv
+{
+  "by_kind": {
+    "persistence": {
+      "cases": 2,
+      "correct": 0,
+      "wrong": 1,
+      "abstained": 0,
+      "kept": 1
+    }
+  },
+  "by_source": {
+    "human": {
+      "total": {
+        "cases": 2,
+        "correct": 0,
+        "wrong": 1,
+        "abstained": 0,
+        "kept": 1
+      },
+      "by_kind": {
+        "persistence": {
+          "cases": 2,
+          "correct": 0,
+          "wrong": 1,
+          "abstained": 0,
+          "kept": 1
+        }
+      }
+    }
+  },
+  "human_confirmed": {
+    "cases": 2,
+    "correct": 0,
+    "wrong": 1,
+    "abstained": 0,
+    "kept": 1
+  },
+  "misses": [
+    {
+      "case": "L2",
+      "outcome": "wrong",
+      "kind": "persistence",
+      "source": "human",
+      "rule": "P1",
+      "predicted": "kept",
+      "expected": "overruled"
+    }
+  ]
+}
+
+[exit 1; expected 1]
+$ $REPO/skills/design-principles/scripts/replay.py $SCRATCH/predictions.csv $SCRATCH/legacy.csv
+{
+  "by_kind": {
+    "persistence": {
+      "cases": 2,
+      "correct": 0,
+      "wrong": 0,
+      "abstained": 0,
+      "kept": 2
+    }
+  },
+  "by_source": {
+    "human": {
+      "total": {
+        "cases": 2,
+        "correct": 0,
+        "wrong": 0,
+        "abstained": 0,
+        "kept": 2
+      },
+      "by_kind": {
+        "persistence": {
+          "cases": 2,
+          "correct": 0,
+          "wrong": 0,
+          "abstained": 0,
+          "kept": 2
+        }
+      }
+    }
+  },
+  "human_confirmed": {
+    "cases": 2,
+    "correct": 0,
+    "wrong": 0,
+    "abstained": 0,
+    "kept": 2
+  },
+  "misses": []
+}
+
+[exit 0; expected 0]
+ASSERT PASS: a kept call is counted apart from correct predictions and an overruled call is a miss

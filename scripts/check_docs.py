@@ -167,7 +167,13 @@ def expand(value, variables):
 
 def resolve_script(value, file, root):
     """Return a collection path, or None for a generated/external target."""
-    if any(c in value for c in '<>$`*') or any(p.startswith('verify-') for p in Path(value).parts):
+    if any(c in value for c in '<>$`*'):
+        return None
+    # Judge generated verify-* targets by the path inside the collection, not by where the checkout lives.
+    inside = Path(value)
+    if inside.is_absolute() and inside.is_relative_to(root):
+        inside = inside.relative_to(root)
+    if any(p.startswith('verify-') for p in inside.parts):
         return None
     value = value.removeprefix('./')
     if value.startswith('/path/to/') or value.startswith('tools/'):

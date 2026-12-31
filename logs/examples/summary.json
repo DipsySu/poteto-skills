@@ -207,6 +207,51 @@
       "local upstream fixture has no git remotes"
     ]
   },
+  "design-principles": {
+    "status": "pass",
+    "checks": [
+      "replay.py preserves JSON and exit status on ASCII terminals",
+      "replay.py prints Chinese unescaped on UTF-8 terminals",
+      "replay.py still exits with its verdict when stdout is closed",
+      "each mismatch distinguishes a wrong answer from an abstention",
+      "a miss and an abstention remain visible in their own decision classes",
+      "only confirmed choices inform user preference agreement",
+      "legacy cases retain their outcomes without implying confirmation",
+      "unrecognized and empty sources each fail for the specified reason",
+      "all held-out decisions match",
+      "a full-width question mark abstains in a prediction",
+      "a full-width question mark is rejected as an unlabelled answer",
+      "duplicate, unmatched, malformed and missing predictions fail for distinct reasons",
+      "a kept call is counted apart from correct predictions and an overruled call is a miss"
+    ]
+  },
+  "empirical-research": {
+    "status": "pass",
+    "checks": [
+      "paired.py preserves JSON and exit status on ASCII terminals",
+      "paired.py prints Chinese unescaped on UTF-8 terminals",
+      "paired.py still exits with its verdict when stdout is closed",
+      "Unicode decimal digits represent the same measured value",
+      "the reported bounds include both sides of the noise margin",
+      "paired latency gain is consistent even though the separate guardrail fails",
+      "reversing the direction refutes the claim",
+      "the error bound straddles the required gain",
+      "exact decimal gains at the declared boundary pass",
+      "invalid headers, rows, duplicate or missing pairs fail for distinct reasons",
+      "invalid numeric trial data names the pair row",
+      "a single pair, a zero gain and a negative noise bound are refused",
+      "series.py preserves JSON and exit status on ASCII terminals",
+      "series.py prints Chinese unescaped on UTF-8 terminals",
+      "series.py still exits with its verdict when stdout is closed",
+      "first and later observations use their own denominators and inclusive time limits",
+      "an influential run stays in the main result and is visible in sensitivity checks",
+      "event order follows explicit ordinals even in a wider, shuffled table",
+      "a missing phase stays empty and decimal limits compare exactly",
+      "nearest-rank P95 handles ties and an exact multiple of twenty",
+      "invalid events, gaps, duplicates and missing runs each fail for the stated reason",
+      "invalid numeric event data names the series row"
+    ]
+  },
   "feedback-to-architecture": {
     "status": "pass",
     "checks": [
@@ -379,6 +424,31 @@
       "owned server no longer runs after cleanup",
       "cleanup leaves an unrelated process alive",
       "cleanup preserves evidence files"
+    ]
+  },
+  "project-goals": {
+    "status": "pass",
+    "checks": [
+      "score_goals.py preserves JSON and exit status on ASCII terminals",
+      "score_goals.py prints Chinese unescaped on UTF-8 terminals",
+      "score_goals.py still exits with its verdict when stdout is closed",
+      "one lost task blocks a faster save",
+      "a missing correctness measurement cannot count as zero errors",
+      "distinguish an unobserved guardrail from an unset target",
+      "inclusive thresholds count",
+      "the escaped pipe in a measuring command stays inside its cell",
+      "a worse observation with no target stays unknown regardless of baseline",
+      "a missing baseline cannot hide an observed breach",
+      "a value inside the target is not met while its baseline is missing",
+      "a full-width question mark counts as a missing measure",
+      "a full-width question mark counts as a missing observation",
+      "a measured outcome can lack a target and a guardrail independently of another outcome",
+      "a driver miss does not turn into a missed outcome",
+      "a subsystem win cannot hide an outcome miss",
+      "a minimum includes the boundary and rejects a smaller value",
+      "an invalid threshold in the goals table identifies the metric and column",
+      "an invalid observation identifies the row and metric",
+      "invalid observations, goal definitions and parent links fail for the stated reason"
     ]
   },
   "sharpen": {
