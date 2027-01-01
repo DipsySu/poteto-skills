@@ -22,7 +22,7 @@ Pyramid layers (S1): 1 codebase improvements (architecture, types, invariants) >
 
 | Skill | Script | Output |
 |---|---|---|
-| design-principles | `replay.py predictions.csv labels.csv` | correct, wrong, abstained and kept counts by kind and source, plus missed cases |
+| design-principles | `replay.py predictions.csv labels.csv [--events FILE] [--min-correct N] [--max-wrong N]` | historical counts by kind and source, missed cases and eligibility to ask since each category’s last reset |
 | project-goals | `score_goals.py GOALS.md observations.csv` | missing inputs, individual outcomes, drivers and guardrail breaches |
 | empirical-research | `paired.py runs.csv --pairs N --direction lower --min-gain G --noise E` | paired gains and spread relative to the minimum useful effect |
 | empirical-research | `series.py series.csv --unit ms --runs N` | first and later events against per-event limits, per-run P95 and leave-one-out sensitivity |
@@ -59,4 +59,6 @@ Pyramid layers (S1): 1 codebase improvements (architecture, types, invariants) >
 
 `scripts/check_docs.py [--repo DIR]`, called by `verify.docs()`, checks collection helper paths and supported command flags, explicit README usage policies, local Markdown links/heading anchors, whole-set counts, and all cited IDs against NOTES.md. Each skill still needs at least one source citation. It resolves `$SKILL_DIR`, `$S/<skill>`, sibling skills, and literal command variables; bare `scripts/` paths are collection-relative. Generated `verify-*`, placeholder paths, and vendored `tools/` commands are excluded. Inline links (including titles/angle destinations), reference links, and Unicode/duplicate heading slugs are supported; remote URLs are not fetched.
 
-`examples/build-todo-app.sh` reconstructs the nested example history from `examples/todo-app-src/` and explicit commit edits; the generated repository is ignored by the outer repo. `scripts/run-examples.sh` builds its own scratch repository and exercises every skill serially, retaining positive and negative assertion results in `logs/examples/summary.json`. `scripts/verify.sh` gates packaging and the saved results; `--run-examples` regenerates them. Live socket restrictions remain reported failures, with no simulated replacement evidence.
+`examples/build-todo-app.sh` reconstructs the nested example history from `examples/todo-app-src/` and explicit commit edits. The generated repository is ignored. `scripts/run-examples.sh` exercises every skill serially and retains local diagnostics in a new ignored run directory. `scripts/verify.sh` checks project sources, regression tests and the saved summary against its input and assertion digests. With `--run-examples` it also compares the live results. With `--refresh-examples` it refreshes the summary and receipt from passing executions. The curator uses this mode in its disposable worktree before committing. Socket restrictions remain reported failures.
+
+The [decision trials](evals/README.md) freeze fictional project files and replies before the next turn. The offline tests cover scoring and invalid records. The model runs and review of meaning are separate.

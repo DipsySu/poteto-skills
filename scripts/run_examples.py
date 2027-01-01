@@ -25,12 +25,19 @@ SKILLS = sorted(p.name for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").
 
 
 class Examples:
-    def __init__(self, keep=False):
+    def __init__(self, keep=False, output=None, review=False):
         self.keep = keep
+        if review:
+            self.logs = None
+        elif output is None:
+            parent = ROOT / "artifacts/examples"
+            parent.mkdir(parents=True, exist_ok=True)
+            self.logs = Path(tempfile.mkdtemp(prefix="run-", dir=parent))
+        else:
+            output.mkdir(parents=True, exist_ok=False)
+            self.logs = output.absolute()
         self.scratch = Path(tempfile.mkdtemp(prefix="poteto-examples-", dir=(os.environ.get("TMPDIR") or "/tmp")))
         self.repo = self.scratch / "todo-app"
-        self.logs = ROOT / "logs/examples"
-        self.logs.mkdir(parents=True, exist_ok=True)
         self.summary = {name: {"status": "fail", "checks": []} for name in SKILLS}
         self.log = None
         self.name = None
@@ -3057,6 +3064,8 @@ properties = {"copy": (sampled_from([" title "]), check)}
         root = self.scratch/'docs'
         for directory in ('skills', 'scripts'):
             shutil.copytree(ROOT/directory, root/directory, ignore=shutil.ignore_patterns('__pycache__'))
+        (root/'evals').mkdir()
+        shutil.copyfile(ROOT/'evals/README.md', root/'evals/README.md')
         (root/'research').mkdir()
         shutil.copyfile(ROOT/'research/NOTES.md', root/'research/NOTES.md')
         shutil.copytree(ROOT/'research/upstream', root/'research/upstream')
@@ -3965,6 +3974,7 @@ properties = {"copy": (sampled_from([" title "]), check)}
 
     def execute(self):
         print(f'Fresh scratch: {self.scratch}',flush=True)
+        print(f'Example reports: {self.logs}',flush=True)
         try:
             for check in [self.create,self.maintain,self.correct,self.feedback,self.architect,self.sharpen,self.decisions,self.formal,self.curator]:
                 check()
@@ -4866,9 +4876,15 @@ def load_module(path, name):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--keep-scratch',action='store_true',help='keep the isolated scratch directory for diagnosis')
+    ap.add_argument('--output-dir',type=Path,help='create a new directory for raw reports (default: a new run under artifacts/examples/)')
     ap.add_argument('--review-regressions', type=Path, metavar='OUT', help='run follow-up review regressions and save independent results in OUT')
     args = ap.parse_args()
-    examples = Examples(args.keep_scratch)
+    if args.review_regressions and args.output_dir:
+        ap.error('choose either --review-regressions or --output-dir')
+    try:
+        examples = Examples(args.keep_scratch, args.output_dir, bool(args.review_regressions))
+    except OSError as exc:
+        ap.error(str(exc))
     return (examples.review_regressions(args.review_regressions.resolve()) if args.review_regressions
             else examples.execute())
 

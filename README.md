@@ -43,6 +43,12 @@ When a choice needs the user's judgment, the skills ask in the conversation and 
 
 Each skill can run alone. Name the one you want, because Codex 0.180 shows the model skill names without their descriptions by default. In Codex try `$design-principles 根据最近的评审提炼存储取舍，标出还需要我确认的部分`, `$project-goals 定义保存体验和持久化的验收指标`, or `$empirical-research 验证提前确认保存是否值得做`.
 
+### When to ask about delegation
+
+Append explicit answers in confirmation order. Use [the delegation example](skills/design-principles/references/delegation.md) to record a grant, refusal or withdrawal. The replay report separates lifetime totals from current counts. Only confirmed forward questions can add correct predictions. A kept call is separate. A refusal, withdrawal or overruled delegated call restarts that category. Reaching the threshold permits a question only.
+
+[Try the skills with a model](evals/README.md) on fictional projects. The trials record responses and project files before revealing the next turn. They require a separate review of meaning and scope.
+
 ## Install
 
 ```bash
@@ -93,9 +99,10 @@ The ideas, structure, and much of the vocabulary come from [pstack](https://gith
 
 ```bash
 ./examples/build-todo-app.sh           # build ignored examples/todo-app/, including its dated git history
-./scripts/run-examples.sh             # fresh scratch build; exercise all eleven skills serially
-./scripts/verify.sh                   # packaging, syntax, installer, app tests, saved example results
-./scripts/verify.sh --run-examples    # regenerate example results first
+./scripts/run-examples.sh             # keep fresh diagnostics under ignored artifacts/examples/
+./scripts/verify.sh                   # local checks, unit tests and integrity of saved results
+./scripts/verify.sh --run-examples    # CI command, run all eleven skills and compare with saved results
+./scripts/verify.sh --refresh-examples  # run the gate and publish the verified summary and receipt
 python3 scripts/check_docs.py         # helper paths/flags, links, counts, every source citation
 python3 scripts/prose_budget.py       # skill prose budgets and misplaced branch history
 ```
@@ -104,4 +111,8 @@ The docs check reads README.md, MAPPING.md, and first-party `skills/*/SKILL.md`.
 
 The builder uses committed source plus explicit history edits, fixed dates and identity; repeated builds produce the same commit IDs. It refuses a nonempty destination. The outer repo ignores `examples/todo-app/`; no nested `.git` files or gitlinks are stored. Pass a new destination to the builder to make another copy.
 
-Each run uses `${TMPDIR:-/tmp}/poteto-examples-<run-id>` and removes its scratch directory after copying reports to `logs/examples/`. Use `--keep-scratch` for diagnosis. A run inside your working checkout rewrites about 80 tracked files under `logs/examples/` and records absolute local paths. To refresh a few records, run it in a copy, replace the copy's path with `$REPO` and the scratch path with `$SCRATCH`, then merge only those logs and their `summary.json` entries. `summary.json` records every skill's status and assertions; `artifacts/<skill>/` retains the generated verification skill, live evidence when available, plans, model traces, and curator proposals. The curator example uses a local fake upstream with no remote or network access. Live checks require permission to open localhost sockets; denied sockets remain failures in the summary and verification gate.
+The fast check prints `SAVED`. It verifies the assertion lists against a receipt and fingerprints the example runner, helpers, skills, examples, research inputs, README, mapping, changelog, trial guide, installer and the historical review note used by regression tests. This detects drift, but anyone able to change both files can recreate the receipt. Pushes and pull requests therefore run the live gate on Python 3.11 and 3.14. Only one filesystem-dependent case-alias probe may take its documented skip path. The live command compares the other assertions verbatim and leaves tracked files untouched.
+
+When these inputs change, run `./scripts/verify.sh --refresh-examples` and review both `logs/examples/summary.json` and `logs/examples/receipt.json`. The refresh reads fresh assertion lines from every live log and updates the two files only after the checks pass. Existing raw logs and example artifacts under `logs/examples/` are historical. Use the standalone example runner to keep a fresh per-run log and its artifacts for diagnosis. The `--output-dir PATH` option requires a new directory. These local reports can contain absolute paths. The scratch project under `${TMPDIR:-/tmp}` is removed unless you pass `--keep-scratch`.
+
+Syntax checks and executable discovery start from tracked and nonignored new Python and shell files. Standalone exports use a filesystem walk. Both skip root `artifacts/`, `logs/`, generated `examples/todo-app/`, nested checkouts, virtual environments, caches and symlinks. The example suite uses a local upstream fixture and simulated panel commands. It makes no model or network requests. Opening localhost sockets is required and a denied bind fails the check.

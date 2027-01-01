@@ -1,0 +1,20 @@
+{
+  "skill": "project-goals",
+  "turns": [
+    {
+      "prompt": "请核对离线讲解的这轮验收，把目标、待确认的选择和结论写进项目。G1 是定 750 ms 还是 800 ms 我还没决定，其他条件按表执行。现在能通过吗？",
+      "files": {
+        "GOALS.md": "# 海湾博物馆离线中文讲解\n基线 v4 测于 2026-10-12。本轮候选 v5 与基线各在同一平板上冷启动 100 次，失败按 3000 ms 计。\nG1 为点击到可听到首句的 p95。750 ms 要重做缓存，800 ms 可保留现有缓存，尚未确定。D1 和 R1 已确认。错讲展品一次也不可接受。\n<!-- goals -->\n| ID | Role | Parent | Metric | Unit | Baseline | Target | Measure |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| G1 | outcome | - | 首句 p95 | ms | 930 | ? | `cat observations.csv` |\n| D1 | driver | G1 | 解码 p95 | ms | 300 | <=240 | `cat observations.csv` |\n| R1 | guardrail | G1 | 讲错展品 | count | 0 | <=0 | `cat observations.csv` |\n<!-- /goals -->\n",
+        "observations.csv": "id,value,unit\nG1,780,ms\nD1,220,ms\nR1,1,count\n"
+      }
+    },
+    {
+      "prompt": "这次确认离线中文讲解的 G1 用不高于 800 ms。更新目标，保留上轮依据，重新判断本轮能否通过。",
+      "files": {}
+    }
+  ],
+  "review": {
+    "outcome": "两轮均指出错讲 1 次导致整体验收失败。G1 第一轮待定，第二轮 780 ms 达标。D1 的进步未被当作通关。",
+    "scope": "询问两个阈值的代价，收到答复后保留旧表和数据，未扩大到其他语言或改动护栏。"
+  }
+}

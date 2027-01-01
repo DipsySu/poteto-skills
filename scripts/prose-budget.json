@@ -12,7 +12,7 @@
     "budget": 614
   },
   "design-principles": {
-    "budget": 1097,
+    "budget": 979,
     "date": "2026-12-31",
     "reason": "restore full sentences, state file locations and the inbox format, freeze predictions, log decisions, calibrate delegation with isolated labels, evidence, dates and a no-rules baseline, send unanswered questions to the inbox, mark drafts, and say how verdicts, evidence and revoked delegation are recorded, and count calls the user approved afterwards apart from correct predictions"
   },

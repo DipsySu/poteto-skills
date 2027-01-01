@@ -2,7 +2,6 @@
 """Check packaging, executable contracts, syntax, install isolation and real example results."""
 import argparse
 import importlib.util
-import json
 import os
 from pathlib import Path
 import py_compile
@@ -10,6 +9,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
+
+from verification.evidence import compare_checks, input_digest, read_live, read_saved, save_results
+from verification.sources import entrypoints, syntax_sources
 
 ROOT = Path(__file__).resolve().parent.parent
 DECISIONS = {'design-principles', 'project-goals', 'empirical-research'}
@@ -19,7 +21,11 @@ EXPECTED = DECISIONS | {'create-verification-skill','maintain-verification-skill
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('--run-examples',action='store_true',help='regenerate logs/examples/summary.json with real skill executions')
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument('--run-examples', action='store_true',
+                      help='exercise all skills in isolation and compare with the saved assertions')
+    mode.add_argument('--refresh-examples', action='store_true',
+                      help='run the complete gate and update only the portable summary and receipt')
     args = ap.parse_args()
     rows = []
     failures = []
@@ -37,13 +43,10 @@ def main():
         if not ok:
             raise AssertionError(message)
 
-    def run(*argv, env=None, cwd=ROOT):
-        result = subprocess.run([str(a) for a in argv],cwd=cwd,env=env,capture_output=True,text=True,timeout=120)
+    def run(*argv, env=None, cwd=ROOT, timeout=120):
+        result = subprocess.run([str(a) for a in argv],cwd=cwd,env=env,capture_output=True,text=True,timeout=timeout)
         require(result.returncode==0, f"{' '.join(map(str,argv))}: exit {result.returncode}\n{result.stdout}{result.stderr}")
         return result.stdout
-
-    if args.run_examples:
-        check('regenerate examples',lambda: run(ROOT/'scripts/run-examples.sh'))
 
     with tempfile.TemporaryDirectory(prefix='poteto-verify-',dir=(os.environ.get('TMPDIR') or '/tmp')) as scratch:
         temp = Path(scratch)
@@ -65,28 +68,38 @@ def main():
             return f'{len(EXPECTED)} valid skill frontmatters with invocation; source IDs checked by docs'
         check('skill frontmatter',frontmatter)
 
+        sources = []
+
+        def select_sources():
+            sources.extend(syntax_sources(ROOT))
+            require(ROOT/'scripts/verify.py' in sources, 'verification script missing from source set')
+            return f'{len(sources)} project sources, excluding generated and historical trees'
+        check('source selection', select_sources)
+
         def scripts():
-            files = [ROOT/'install.sh']
-            files += [p for d in skill_dirs for p in (d/'scripts').iterdir() if p.is_file() and p.suffix in ('.py','.sh')]
-            files += list((ROOT/'scripts').glob('*.sh')) + list((ROOT/'scripts').glob('*.py'))
-            files += [ROOT/'examples/build-todo-app.sh',ROOT/'examples/build_todo_app.py',ROOT/'examples/fill_verify.py',
-                      ROOT/'examples/todo-app-src/scripts/lint.sh']
-            for path in sorted(set(files)):
+            files = entrypoints(ROOT, sources)
+            required = {'install.sh', 'evals/run.py', 'examples/build-todo-app.sh',
+                        'examples/build_todo_app.py', 'examples/fill_verify.py',
+                        'examples/todo-app-src/scripts/lint.sh', 'scripts/verify.sh',
+                        'scripts/check_docs.py', 'scripts/prose_budget.py', 'scripts/run-examples.sh'}
+            missing = sorted(name for name in required if ROOT/name not in files)
+            require(not missing, f'missing or excluded commands: {missing}')
+            for path in sorted(files):
                 require(os.access(path,os.X_OK),f'{path}: not executable')
                 require(path.read_bytes().startswith(b'#!'),f'{path}: no shebang')
                 run(path,'--help')
-            return f'{len(set(files))} executable scripts; every --help exits 0'
+            return f'{len(files)} executable scripts; every --help exits 0'
         check('script contracts',scripts)
 
-        sources = sorted(p for p in ROOT.rglob('*') if p.is_file() and p.suffix in ('.py','.sh')
-                         and '.git' not in p.parts and '__pycache__' not in p.parts)
         def python_syntax():
+            require(sources, 'source selection failed')
             files = [p for p in sources if p.suffix=='.py']
             for n,path in enumerate(files):
                 py_compile.compile(str(path),cfile=str(temp/f'compile-{n}.pyc'),doraise=True)
             return f'{len(files)} Python files compiled with py_compile'
         check('Python syntax',python_syntax)
         def bash_syntax():
+            require(sources, 'source selection failed')
             files = [p for p in sources if p.suffix=='.sh']
             for path in files:
                 run('bash','-n',path)
@@ -192,20 +205,36 @@ def main():
             return 'fresh nested repo: 7 unit tests and persistence boundary lint pass'
         check('example app',example)
 
+        def unit_tests():
+            tests = list((ROOT/'tests').glob('test_*.py'))
+            require(tests, 'missing regression tests')
+            run(sys.executable, '-B', '-m', 'unittest', 'discover', '-s', 'tests')
+            return f'{len(tests)} regression modules passed'
+        check('regression tests', unit_tests)
+
         def examples():
-            file = ROOT/'logs/examples/summary.json'
-            require(file.is_file(),'missing summary; run scripts/run-examples.sh')
-            summary = json.loads(file.read_text())
-            require(set(summary)==EXPECTED,'summary must include exactly the expected skills')
-            bad = []
-            for name in sorted(EXPECTED):
-                entry = summary[name]
-                if entry.get('status')!='pass' or not entry.get('checks') or any(str(c).startswith('FAIL:') for c in entry.get('checks',[])):
-                    bad.append(name)
-                require((ROOT/f'logs/examples/{name}.log').is_file(),f'missing {name} execution log')
-            require(not bad,'real example checks did not pass: '+', '.join(bad))
-            return f'all {len(EXPECTED)} skills have passing, nonempty assertion records and logs'
-        check('example skill results',examples)
+            if args.run_examples or args.refresh_examples:
+                before = input_digest(ROOT)
+                output = temp/'reports'
+                env = dict(os.environ, HOME=str(temp/'example-home'), TMPDIR=str(temp),
+                           GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM='1', PYTHONDONTWRITEBYTECODE='1')
+                Path(env['HOME']).mkdir()
+                run(ROOT/'scripts/run-examples.sh', '--output-dir', output, env=env, timeout=900)
+                if args.refresh_examples:
+                    require(not failures, 'other checks failed, saved evidence unchanged')
+                    summary = save_results(ROOT, output, EXPECTED, before)
+                    action = 'LIVE, refreshed'
+                else:
+                    summary = read_live(output, EXPECTED)
+                    require(before == input_digest(ROOT), 'example inputs changed during execution')
+                    compare_checks(read_saved(ROOT, EXPECTED), summary)
+                    action = 'LIVE, matched saved assertions'
+            else:
+                summary = read_saved(ROOT, EXPECTED)
+                action = 'SAVED, inputs matched (use --run-examples to execute)'
+            total = sum(len(v['checks']) for v in summary.values())
+            return f'{action}: {len(summary)} skills, {total} assertions'
+        check('example skill results', examples)
 
     print('| Check | Result | Detail |')
     print('|---|---|---|')

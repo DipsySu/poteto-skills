@@ -26,6 +26,8 @@ import sys
 import unicodedata
 from urllib.parse import unquote, urlsplit
 
+from verification.sources import entrypoints, syntax_sources
+
 ROOT = Path(__file__).resolve().parent.parent
 FLAGS = re.compile(r'(?<![\w-])--[a-zA-Z][\w-]*')
 SCRIPT = re.compile(r'[\w.$~/{<>}-]*scripts/[\w.<>-]+\.(?:py|sh)\b')
@@ -35,14 +37,10 @@ NUMBERS = dict(enumerate('zero one two three four five six seven eight nine ten 
 
 def inventory(root):
     skills = sorted((root/'skills').glob('*/SKILL.md'))
-    helpers = set((root/'scripts').glob('*.py')) | set((root/'scripts').glob('*.sh'))
-    helpers |= {p for skill in skills for p in (skill.parent/'scripts').glob('*')
-                if p.is_file() and p.suffix in ('.py', '.sh')}
-    helpers.add(root/'install.sh')
-    helpers |= set((root/'examples').glob('*.sh')) | set((root/'examples').glob('*.py'))
+    helpers = entrypoints(root, syntax_sources(root))
     notes = root/'research/NOTES.md'
     sources = set(re.findall(r'^\|\s*(S\d+)\s*\|', notes.read_text(), re.M))
-    return skills, {p.resolve() for p in helpers if p.is_file()}, sources
+    return skills, helpers, sources
 
 
 def markdown_lines(text):

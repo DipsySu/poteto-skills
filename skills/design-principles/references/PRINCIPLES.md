@@ -33,4 +33,4 @@
 
 ## Delegated
 
-暂无。persistence 类只有 1 例用户确认的命中，未到默认的 10 例。
+暂无。persistence 有 1 例用户确认的历史命中。save-01 是旧式样本 ID，只计入全量回放。放权提议的当前计数为 0。见[如何记录拒绝、撤回和重新计数](delegation.md)。
