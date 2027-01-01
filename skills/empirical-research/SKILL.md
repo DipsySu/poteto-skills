@@ -18,13 +18,21 @@ Decide what to recommend. Answer in the user's language. Keep small investigatio
 
 Run authorized checks in isolation. A research request supplies no permission to deploy, send, spend or change production. Preserve inputs, versions, commands, raw results and failures. Count independent trials and distinct inputs separately. Confirm that both sides time the same start and end events. If blocked, report the missing observation and a feasible next check.
 
-For paired numerical trials, predeclare trial count, direction and an absolute gain in one unit, and say where that gain comes from. Estimate a bound on paired error from repeat controls. Look for same-version repeats in existing records before collecting more. Report their spread beside every version difference. Call a difference better or worse only when it exceeds that spread. Label the metric and unit in the study record. Match workloads, alternate order and check for skipped work, warm caches and lost results. Never pair unrelated batches by row. With this skill's directory as `SKILL_DIR`, adapt the [example CSV](references/runs.csv).
+Predeclare at least two matched trials, `lower` or `higher`, and justify a positive minimum gain. Record metric and unit. Bound paired error with same-version repeats, checking existing records first. Report spread alongside each difference. Claim improvement or regression only beyond that spread. Match workloads, alternate order and check for skipped work, warm caches and losses. Never pair unrelated rows.
+
+Set `SKILL_DIR` to this skill's directory. Use [runs.csv](references/runs.csv) with `pair,baseline,candidate`, one unique ID and two finite observations per pair. Match `--pairs` exactly. Use one unit throughout. Set `--noise` to the nonnegative error bound, using zero only for exact counts.
 
 ```bash
 python3 "$SKILL_DIR/scripts/paired.py" runs.csv --pairs 3 --direction lower --min-gain 40 --noise 5
 ```
 
-Exit 0 and `supported` only mean every measured pair cleared the gain after noise; they are not the recommendation, and fewer pairs make it weaker. This conservative screen tests consistency across the observed pairs. For repeated timing sequences where the first event behaves differently, read the second worked example and `series.py --help` before using `series.py`. Neither helper can establish statistical significance or verify the guardrails.
+Exit 0 (`supported`) means every observed gain minus noise meets the minimum. Few pairs weaken this evidence. A best gain plus noise below the minimum yields `below_target`. Other unresolved results are `inconclusive`. Both exit 1. Judge adoption separately.
+
+For first versus later events, use `run,ordinal,value,limit` in [series.csv](references/series.csv). Supply at least two runs, consecutive ordinals from 1 per run and finite nonnegative durations and limits in one unit. Neither helper establishes significance or verifies guardrails.
+
+```bash
+python3 "$SKILL_DIR/scripts/series.py" series.csv --unit ms
+```
 
 ## Decide
 
@@ -36,7 +44,7 @@ Recommend **adopt**, **reject** or **test next**. Give the decisive evidence, st
 
 ## Ask without blocking
 
-Ask in chat. If the question is still unanswered when you finish, append it to `DECISION-INBOX.md` at the project root as `## Q<n> · <scope> · open` with four lines: Decide (two workable options and what each costs), Known, Meanwhile (what you will do until answered) and Reply (left empty). Tell the user that editing the file starts nothing until they message you. Ask one question per entry and continue the checks that do not depend on it. On a reply, record the user's words and date, mark any inbox entry answered, update the recommendation and say which evidence the reply outweighed. If results were already in, record the reply as a criterion set after them and keep the new recommendation provisional until a batch collected after the reply settles it.
+Ask in chat and continue independent checks. At finish, append each unanswered question separately to `DECISION-INBOX.md` at the project root as `## Q<n> · <scope> · open`. Use four lines named Decide (two viable options and costs), Known, Meanwhile (independent work) and Reply (blank). Tell users to message you after editing. Edits alone trigger nothing. Record the user's words or selected option with the date, mark the entry answered, update the recommendation and say which evidence the reply outweighed. Label criteria set after results and keep revised recommendations provisional until a fresh batch settles them.
 
 ## Sources
 

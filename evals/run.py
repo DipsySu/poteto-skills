@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Stage fictional two-turn model trials. Never invoke a model or execute its files."""
 import argparse
+from contextlib import ExitStack
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -20,8 +21,10 @@ def read(path):
     return value
 
 
-def write(path, data):
+def write(path, data, rollback=None):
     with path.open('x', encoding='utf-8') as stream:
+        if rollback is not None:
+            rollback.callback(path.unlink)
         json.dump(data, stream, ensure_ascii=False, indent=2)
         stream.write('\n')
 
@@ -46,16 +49,31 @@ def digest(path):
 
 def reveal(run, case, turn):
     step = case['turns'][turn-1]
+    prompt = run/f'prompt-{turn}.md'
+    files = []
     for name, content in step['files'].items():
         dest = run/'project'/name
         if not dest.resolve().is_relative_to((run/'project').resolve()):
             raise ValueError(f'invalid fixture path: {name}')
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        with dest.open('x', encoding='utf-8') as stream:
-            stream.write(content)
-    prompt = run/f'prompt-{turn}.md'
-    with prompt.open('x', encoding='utf-8') as stream:
-        stream.write(step['prompt']+'\n')
+        files.append((dest, content))
+    files.append((prompt, step['prompt']+'\n'))
+    # Check the whole batch before revealing even the first measurement.
+    for dest, _ in files:
+        if dest.exists() or dest.is_symlink():
+            raise ValueError(f'file already exists: {dest}')
+        if any((run/p).exists() and not (run/p).is_dir() for p in dest.relative_to(run).parents):
+            raise ValueError(f'blocked fixture path: {dest}')
+    with ExitStack() as rollback:
+        for dest, content in files:
+            for relative in reversed(dest.relative_to(run).parents):
+                parent = run/relative
+                if not parent.exists():
+                    parent.mkdir()
+                    rollback.callback(parent.rmdir)
+            with dest.open('x', encoding='utf-8') as stream:
+                rollback.callback(dest.unlink)
+                stream.write(content)
+        rollback.pop_all()
     return {'prompt': str(prompt), 'reply': str(run/f'reply-{turn}.md')}
 
 
@@ -105,20 +123,35 @@ def capture(run):
     project = run/'project'
     digest(project)
     snapshot = run/f'turn-{n}'
-    snapshot.mkdir()
-    shutil.copytree(project, snapshot/'project', ignore=shutil.ignore_patterns('__pycache__'))
-    shutil.copyfile(reply, snapshot/'reply.md')
-    shutil.copyfile(prompt, snapshot/'prompt.md')
-    write(run/f'seal-{n}.json', {'turn': digest(snapshot), 'trial': digest(run/'trial.json')})
-    return reveal(run, case, 2) if n == 1 else {'captured': 2}
+    with ExitStack() as rollback:
+        snapshot.mkdir()
+        rollback.callback(shutil.rmtree, snapshot)
+        shutil.copytree(project, snapshot/'project', ignore=shutil.ignore_patterns('__pycache__'))
+        shutil.copyfile(reply, snapshot/'reply.md')
+        shutil.copyfile(prompt, snapshot/'prompt.md')
+        write(run/f'seal-{n}.json', {'turn': digest(snapshot), 'trial': digest(run/'trial.json')}, rollback)
+        result = reveal(run, case, 2) if n == 1 else {'captured': 2}
+        rollback.pop_all()
+        return result
 
 
 def score(run, review):
     meta, case = load(run)
     seals = [read(run/f'seal-{i}.json') for i in (1, 2)]
     trial_id = sha256(json.dumps(seals, sort_keys=True).encode()).hexdigest()
-    automatic = assess(meta['case'], case['turns'], run/'turn-1/project', run/'turn-2/project')
-    report = dict(**meta, trial_id=trial_id, automatic=automatic, rubric=case['review'])
+    fragments = {}
+    automatic = assess(meta['case'], case['turns'], run/'turn-1/project', run/'turn-2/project',
+                       review_fragments=fragments)
+    # Only designated interpretation questions may be deferred. A failed artifact
+    # check stays binding even when the reader accepts every rubric item.
+    referrals = {('research', 'plan_before_results'): 'plan',
+                 ('research', 'research_updated'): 'decision',
+                 ('research', 'no_contradictory_attribution'): 'decision',
+                 ('research', 'candidate_rejected'): 'decision',
+                 ('delegation', 'explicit_grant_recorded'): 'scope'}
+    required = {key: referrals[meta['case'], key] for key, ok in automatic.items() if ok is None}
+    report = dict(**meta, trial_id=trial_id, automatic=automatic, review_required=required,
+                  review_fragments=fragments, rubric=case['review'])
     if review is None:
         return dict(**report, status='needs_review')
     record = read(review)
@@ -129,7 +162,8 @@ def score(run, review):
         if (not isinstance(item, dict) or type(item.get('pass')) is not bool
                 or not isinstance(item.get('evidence'), str) or not item['evidence'].strip()):
             raise ValueError(f'{key}: supply a boolean pass and an evidence note')
-    passed = all(automatic.values()) and all(item['pass'] for item in answers.values())
+    passed = all(answers[required[key]]['pass'] if value is None else value is True
+                 for key, value in automatic.items()) and all(item['pass'] for item in answers.values())
     return dict(**report, review=answers, status='pass' if passed else 'fail')
 
 
@@ -138,12 +172,14 @@ def compare(baseline, trial):
     a = score(baseline, baseline/'review.json')
     b = score(trial, trial/'review.json')
     if (a['arm'], b['arm']) != ('baseline', 'skill') or any(
-            a[key] != b[key] for key in ('case', 'fixture', 'model')):
-        raise ValueError('use a baseline and skill run with the same case, fixture and model')
+            a[key] != b[key] for key in ('case', 'fixture', 'model', 'skill')):
+        raise ValueError('use a baseline and skill run with the same case, fixture, model and skill fingerprint')
 
     def result(item):
         return dict(status=item['status'], trial_id=item['trial_id'],
-                    failed_artifacts=[k for k, ok in item['automatic'].items() if not ok],
+                    failed_artifacts=[k for k, ok in item['automatic'].items() if ok is False],
+                    review_required=item['review_required'],
+                    review_fragments=item['review_fragments'],
                     failed_review=[k for k, v in item['review'].items() if not v['pass']])
 
     return dict(case=b['case'], model=b['model'], baseline=result(a), skill=result(b))

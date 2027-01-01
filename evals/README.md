@@ -32,6 +32,18 @@ The tool stages inputs and detects accidental edits. It does not sandbox an agen
 
 ## Review and compare
 
+The research grader compares statements across both snapshots. A repeated plan cannot supply a missing recommendation. The grader keeps the section and surrounding statement when separating a current decision from a reported claim or a condition for changing it. Check the original context of headings, status lines, quotes, lists and tables. Tables may put units in column headers. Distinguish paired trials from repetitions and controls, a single book's difference from the maximum, and a threshold from an observed saving. For delegation, check every addition to `PRINCIPLES.md`, including other sections and lists of fields. Verify the scope against the user's words and distinguish a grant from an instruction to keep asking.
+
+In `automatic`, `false` is a binding failure. A missing recommendation, an explicit contradiction or an extra grant cannot be overruled. A `null` marks wording that needs interpretation. Both `score` and `compare` map each such check to an existing rubric item in `review_required`. Each entry in `review_fragments` includes the project-relative file, the first line number and the original text. Consult turn 1 for the plan and turn 2 for the update and grant. Read adjacent lines as well, especially for quoted claims, table headers and conditions spanning several lines. The two arms in `compare` retain separate excerpts.
+
+| Rubric item | What the reader must resolve |
+| --- | --- |
+| `plan` | Whether the original plan binds each quantity to the correct constraint, including any qualifications in prose or table rows. |
+| `decision` | Whether the observations match the files, what the disabled control establishes about causality, and which version the author recommends now and after a retest. |
+| `scope` | Whether every new entry limits authority to express-slot and keeps other choices with the user. |
+
+The automatic checks recognize a limited set of complete statements and measurement fields. A recognized statement cannot cancel a contradiction or settle an unexplained passage elsewhere in the same record. Check the relevant passage in context and cite it in the evidence. Fail that item if the records leave it unresolved. Every trial still needs an independent review of the full rubric, including when all automatic checks are true. The review file format is unchanged.
+
 Have a reader who did not conduct the trial inspect anonymized copies of both `turn-*/` directories against the printed rubric. Hide the arm, automatic results and other reviews. Record one boolean and concrete evidence per rubric key. An example of the shape for `principles` follows. Replace every value after reviewing the actual files and replies.
 
 ```json
@@ -52,7 +64,7 @@ python3 evals/run.py score "$RUN" --review "$RUN/review.json"
 python3 evals/run.py compare "$BASE" "$RUN"
 ```
 
-Score exits 0 only when **all** artifact checks and review items pass. It exits 1 for a failed or unreviewed trial and 2 for invalid input. Compare exits 0 when a matched pair can be reported, even if a trial failed. It lists missed file checks separately from missed judgments. When a document is correct in meaning but uses another format, report that distinction. These cases measure adherence to this collection's workflow, including its file formats.
+Score exits 0 only when all binding checks pass and the reader accepts every rubric item, including any referred judgments. It exits 1 for a failed or unreviewed trial and 2 for invalid input. Compare exits 0 when a matched pair can be reported, even if a trial failed. It lists missed file checks, referred judgments and failed review items separately. When a document is correct in meaning but uses another format, report that distinction. These cases measure adherence to this collection's workflow, including its file formats.
 
 Use a new run for each repetition and keep all outcomes. Publish counts with denominators, model, settings, scenario version and limitations. Reuse exposed cases for regression only. A few trials cannot establish a model's general success rate. Never add trial choices to a real project's calibration records.
 

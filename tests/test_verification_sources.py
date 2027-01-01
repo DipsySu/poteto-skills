@@ -10,6 +10,51 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from verification.sources import entrypoints, syntax_sources
 
 
+class RegressionGateTest(unittest.TestCase):
+    def test_each_required_module_must_actually_run_tests(self):
+        runner = Path(__file__).resolve().parents[1]/'scripts/verification/regressions.py'
+        names = ('test_decision_trials', 'test_delegation', 'test_example_evidence',
+                 'test_grading_protocol', 'test_verification_sources')
+        passing = 'import unittest\nclass Example(unittest.TestCase):\n    def test_it(self): pass\n'
+        with tempfile.TemporaryDirectory() as scratch:
+            tests = Path(scratch)/'tests'
+            tests.mkdir()
+
+            def check(code, message):
+                result = subprocess.run([sys.executable, '-B', runner], cwd=scratch,
+                                        text=True, capture_output=True, timeout=10)
+                self.assertEqual(result.returncode, code, result.stderr)
+                self.assertIn(message, result.stdout + result.stderr)
+
+            paths = [tests/f'{name}.py' for name in names]
+            for path in paths:
+                path.write_text(passing)
+            check(0, '5 tests run')
+            (tests/'test_extra.py').write_text(passing + '    def test_more(self): pass\n')
+            check(0, '7 tests run')
+            for path in paths:
+                with self.subTest(module=path.stem):
+                    path.unlink()
+                    check(1, 'missing required regression modules: ' + path.stem)
+                    path.write_text('# placeholder\n')
+                    check(1, 'no passing tests ran in: ' + path.stem)
+                    path.write_text(passing.replace('pass', 'self.skipTest("disabled")'))
+                    check(1, 'no passing tests ran in: ' + path.stem)
+                    path.write_text(passing)
+            paths[0].write_text(passing.replace('pass', 'self.skipTest("disabled")'))
+            check(1, 'no passing tests ran in: ' + names[0])
+            paths[0].write_text(passing.replace('pass', 'self.fail("deliberate failure")'))
+            check(1, 'deliberate failure')
+            (tests/'test_extra.py').unlink()
+            for path in paths:
+                path.write_text('')
+            check(1, 'no passing tests ran in')
+            paths[0].write_text(passing)
+            for path in paths[1:]:
+                path.unlink()
+            check(1, 'missing required regression modules')
+
+
 class SyntaxSourcesTest(unittest.TestCase):
     def setUp(self):
         scratch = tempfile.TemporaryDirectory()

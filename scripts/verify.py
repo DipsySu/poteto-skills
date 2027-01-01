@@ -206,10 +206,7 @@ def main():
         check('example app',example)
 
         def unit_tests():
-            tests = list((ROOT/'tests').glob('test_*.py'))
-            require(tests, 'missing regression tests')
-            run(sys.executable, '-B', '-m', 'unittest', 'discover', '-s', 'tests')
-            return f'{len(tests)} regression modules passed'
+            return run(sys.executable, '-B', ROOT/'scripts/verification/regressions.py').strip()
         check('regression tests', unit_tests)
 
         def examples():

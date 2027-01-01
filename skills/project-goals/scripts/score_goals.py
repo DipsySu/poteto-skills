@@ -25,8 +25,20 @@ def clean(cell):
     return "?" if cell == "\uff1f" else cell
 
 
+def parse_target(target, key):
+    """Compare the operator and exact value while preserving the original cell in reports."""
+    if target == "?":
+        return None
+    if target[:2] not in {"<=", ">="}:
+        raise ValueError(f"{key}: write the target as ?, <=N or >=N, got {target!r}")
+    return target[:2], number(target[2:], f"{key} Target")
+
+
 def goals(path):
-    text = path.read_text(encoding="utf-8")
+    return parse_goals(path.read_text(encoding="utf-8"))
+
+
+def parse_goals(text):
     start, end = "<!-- goals -->", "<!-- /goals -->"
     if text.count(start) != 1 or text.count(end) != 1 or text.index(start) >= text.index(end):
         raise ValueError("put one table between <!-- goals --> and <!-- /goals -->")
@@ -47,10 +59,7 @@ def goals(path):
             raise ValueError(f"{key}: use outcome, driver or guardrail")
         if baseline != "?":
             number(baseline, f"{key} Baseline")
-        if target != "?":
-            if target[:2] not in {"<=", ">="}:
-                raise ValueError(f"{key}: write the target as ?, <=N or >=N, got {target!r}")
-            number(target[2:], f"{key} Target")
+        parse_target(target, key)
         result[key] = dict(role=role, parent=parent, metric=metric, unit=unit,
                            baseline=baseline, target=target, measure=measure)
     for key, row in result.items():
@@ -114,8 +123,9 @@ def evaluate(contract, path):
             missing[field].append(key)
         row["status"] = "unknown"
         if "?" not in (actual, target):
-            observed, limit = number(actual, key), number(target[2:], key)
-            passed = observed <= limit if target[:2] == "<=" else observed >= limit
+            operator, limit = parse_target(target, key)
+            observed = number(actual, key)
+            passed = observed <= limit if operator == "<=" else observed >= limit
             if not passed:
                 row["status"] = "missed"
             elif not row["missing"]:

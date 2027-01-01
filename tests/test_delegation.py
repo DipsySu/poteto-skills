@@ -189,6 +189,35 @@ class DelegationTest(unittest.TestCase):
         self.assertFalse(group["eligible_to_ask"])
         self.assertEqual(group["status"], "unrecorded")
 
+    def test_management_kind_is_reserved_regardless_of_case(self):
+        for kind in ("Delegation", "DELEGATION", "Ｄｅｌｅｇａｔｉｏｎ"):
+            with self.subTest(kind=kind):
+                self.write_cases(question(1, kind))
+                self.events.write_text(HEADER)
+                self.replay("--min-correct", "1", code=2, error="one target")
+                self.events.write_text(HEADER + f"Q1,{kind},granted\n")
+                self.replay(code=2, error="delegation cannot be a target")
+                self.events.write_text(HEADER + "Q1,save,granted\n")
+                kinds = self.replay("--min-correct", "1")["delegation"]["by_kind"]
+                self.assertEqual(kinds["delegation"]["reasons"], ["reserved_kind"])
+                self.assertEqual(kinds["save"]["status"], "granted")
+                self.events.write_text(HEADER)
+                self.write_cases(("legacy", kind, "A", "A", "history"))
+                self.assertEqual(self.replay()["by_kind"]["delegation"]["correct"], 1)
+
+    def test_revocation_requires_a_current_grant_for_the_same_kind(self):
+        self.write_cases(question(1), question(2), call(1, "overruled"))
+        for rows in (
+            "START,save,granted,0\nSTART,pickup,revoked,1",
+            "Q1,save,revoked,0",
+            "Q1,save,declined,0\nQ2,save,revoked,0",
+            "Q1,save,granted,0\nQ1,save,revoked,1\nQ2,save,revoked,0",
+            "START,save,granted,0\nL1,save,revoked,0",
+        ):
+            with self.subTest(rows=rows):
+                self.events.write_text("after_case,kind,event,sequence\n" + rows + "\n")
+                self.replay(code=2, error="without an active grant")
+
     def test_only_a_human_logged_overrule_ends_a_grant(self):
         self.write_cases(("legacy", "save", "A", "A", "human"), question(1, expected="B"),
                          call(1, "overruled", source="history"), call(2), call(3, "overruled", kind="sync"))
@@ -218,7 +247,7 @@ class DelegationTest(unittest.TestCase):
     def test_repeated_resets_use_label_order_and_only_new_evidence(self):
         self.write_cases(question(98), question(2, "delegation", expected="B"), question(99),
                          question(3), question(4, "delegation"), question(1), question(5, "sync"))
-        self.events.write_text(HEADER + "Q2,save,declined\nQ3,save,revoked\nQ4,save,declined\n",
+        self.events.write_text(HEADER + "Q2,save,declined\nQ99,save,granted\nQ3,save,revoked\nQ4,save,declined\n",
                                encoding="utf-8")
         report = self.replay("--min-correct", "2", code=1)
         self.assertEqual(report["by_kind"]["save"]["correct"], 4)
@@ -276,14 +305,23 @@ class DelegationTest(unittest.TestCase):
         self.assertEqual(status("--events", explicit), "declined")
         self.replay("--events", self.root / "missing.csv", code=2, error="missing.csv")
         self.predictions = self.predictions.rename(self.root / "baseline.csv")
-        self.assertEqual(status(), "unrecorded")
+        self.replay(code=2, error="--events")
         self.assertEqual(status("--events", self.events), "granted")
         separate = self.root / "separate"
         separate.mkdir()
         self.predictions = self.predictions.rename(separate / "predictions.csv")
-        self.assertEqual(status(), "unrecorded")
+        self.replay(code=2, error="--events")
         self.predictions = self.predictions.rename(self.root / "predictions.csv")
         self.labels = self.labels.rename(self.root / "external.csv")
+        self.replay(code=2, error="--events")
+        self.events.write_text(HEADER + "START,save,granted\nQ1,save,revoked\n")
+        self.replay("--min-correct", "1", code=2, error="--events")
+        entry = self.replay("--events", self.events, "--min-correct", "1")["delegation"]["by_kind"]["save"]
+        self.assertEqual(entry["status"], "revoked")
+        self.assertFalse(entry["eligible_to_ask"])
+        self.labels = self.labels.rename(separate / "external.csv")
+        self.replay(code=2, error="--events")
+        self.events.unlink()
         self.assertEqual(status(), "unrecorded")
 
     def test_reject_malformed_events_without_emitting_a_partial_report(self):

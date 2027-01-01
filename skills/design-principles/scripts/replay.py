@@ -25,6 +25,10 @@ def fields(path, header, *, optional=None):
             yield [cell.strip() for cell in row]
 
 
+def management_kind(kind):
+    return unicodedata.normalize("NFKC", kind).casefold() == "delegation"
+
+
 def rows(path, header, *, labels=False):
     result = {}
     for case, *data in fields(path, header, optional="source" if labels else None):
@@ -34,6 +38,8 @@ def rows(path, header, *, labels=False):
         if case in result:
             raise ValueError(f"{path}: duplicate case {case}")
         if labels:
+            if management_kind(data[0]):
+                data[0] = "delegation"
             if len(data) == 2:
                 data.append("unspecified")
             if data[2] not in {"human", "history", "draft", "unspecified"}:
@@ -68,15 +74,18 @@ def check_choices(case, choice, expected):
 
 
 def adjacent_events(predictions, labels):
-    if (predictions.name != "predictions.csv" or labels.name != "labels.csv"
-            or not predictions.parent.samefile(labels.parent)):
-        return None
-    path = labels.with_name("delegation.csv")
-    try:
-        path.lstat()
-    except FileNotFoundError:
-        return None
-    return path
+    standard = (predictions.name == "predictions.csv" and labels.name == "labels.csv"
+                and predictions.parent.samefile(labels.parent))
+    for directory in (labels.parent, predictions.parent):
+        path = directory / "delegation.csv"
+        try:
+            path.lstat()
+        except FileNotFoundError:
+            continue
+        if not standard:
+            raise ValueError(f"found {path} beside nonstandard inputs; specify --events PATH")
+        return path
+    return None
 
 
 def read_events(path, labels):
@@ -89,7 +98,7 @@ def read_events(path, labels):
         sequence = int(extra[0]) if extra else 0
         if event not in {"granted", "declined", "revoked"}:
             raise ValueError(f"{case}: use granted, declined or revoked for event")
-        if kind == "delegation":
+        if management_kind(kind):
             raise ValueError(f"{case}: delegation cannot be a target")
         if case == "START":
             if case in labels:
@@ -130,6 +139,8 @@ def apply_event(state, case, event, sequence=0):
 def apply_events(states, case, batches):
     for sequence, targets in enumerate(batches):
         for target, event in targets.items():
+            if event == "revoked" and states[target]["status"] != "granted":
+                raise ValueError(f"{case}: cannot revoke {target} without an active grant")
             apply_event(states[target], case, event, sequence)
 
 
@@ -213,7 +224,8 @@ def main():
         "CSV with after_case,kind,event[,sequence] in label order. A human case anchors granted, declined or "
         "revoked. START allows an initial grant. For successive changes after the same case, number batches "
         "0, 1, 2, ... (default 0). Defaults to delegation.csv if present beside "
-        "predictions.csv and labels.csv in the same directory."))
+        "predictions.csv and labels.csv in the same directory. With other input paths, select a nearby "
+        "event file explicitly. Only an active grant can be revoked."))
     parser.add_argument("--min-correct", type=int, default=10, help="minimum correct questions (default 10)")
     parser.add_argument("--max-wrong", type=int, default=1, help="maximum wrong decisions (default 1)")
     args = parser.parse_args()

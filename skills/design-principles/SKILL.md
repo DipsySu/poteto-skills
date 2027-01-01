@@ -24,27 +24,31 @@ For a kind under `## Delegated`, decide within the recorded scope and report aft
 
 ## Ask without blocking
 
-Do this for every question to the user, including one at the end of an answer and one that proposes delegation:
+For every question, including follow-ups and delegation requests, follow these steps.
 
-1. Before asking, append the question ID (`Q<n>`), your predicted answer (`A` or `B`, even if no rule decides) and the deciding rule (or `none`) to `calibration/pending.csv` as `case,choice,rule`. Create the file with that header if needed. Do not tell the user the prediction until they have answered.
-2. Ask in chat, and continue work that does not depend on the answer.
-3. If it is still unanswered when you finish, append it to `DECISION-INBOX.md` at the project root as `## Q<n> · <scope> · open` with four lines: Decide (two workable options, A and B, and what each costs), Known, Meanwhile (what you will do until answered) and Reply (left empty), as in the [template](references/DECISION-INBOX.md). Put one question in each entry. Tell the user that editing the file starts nothing until they message you.
+1. Before asking, append `Q<n>`, your prediction (`A` or `B` even without a rule) and rule ID or `none` to `calibration/pending.csv`. Use the header `case,choice,rule`. Hide predictions until answered.
+2. Ask in chat and continue work that does not depend on the answer.
+3. When finishing, append each unanswered question separately to `DECISION-INBOX.md` at the project root as `## Q<n> · <scope> · open`. Use four [lines](references/DECISION-INBOX.md) named Decide (viable A/B options and costs), Known, Meanwhile (independent work) and Reply (blank). Tell users to message you after editing. Edits alone trigger nothing.
 
 Record the reply, date and scope in the inbox, adding an entry for chat-only questions. Distinguish typed words from selected options. Silence, ambiguity and untouched defaults leave it open. Mark the entry answered only for an explicit choice. Update only the affected project rules and record the judgment replaced.
 
-For answered A/B questions, even across skills, move the frozen pending row unchanged to `calibration/predictions.csv`. Append the case, kind, choice and `human` to `calibration/labels.csv`. For a third option, archive the prediction and reply in `calibration/evidence.md` and disclose the exclusion. Never force it into A/B. For a logged call, enter `L<n>` in both tables, predicting `kept` and labelling the human verdict `kept` or `overruled`.
+Across skills, move answered A/B rows unchanged to `calibration/predictions.csv` (`case,choice,rule`). Append the actual choice to `calibration/labels.csv` (`case,kind,choice,source`) with source `human`. For a third option, archive the prediction and reply in `calibration/evidence.md` and disclose the exclusion. Never force it into A/B. Enter logged calls as `L<n>` in both tables. Predict `kept` and label the user's verdict `kept` or `overruled`.
 
 ## Calibrate delegation
 
-Have a sub-agent or new session that has not seen the outcomes answer the held-back cases. Give it only the rules, the evidence that existed at decision time, and options labelled A and B in an order that hides the real choice. Freeze predictions before revealing independently confirmed labels. Store labels outside the evaluator's reach until then, then copy them to `calibration/labels.csv`. List every file it read and retain misses. Do not send private cases to an external service or model. Run from the project root with `SKILL_DIR` set to this skill's directory.
+Use a fresh session blind to held-back outcomes. Supply only rules, evidence available then and A/B options ordered to hide the answer. Keep independently confirmed labels inaccessible until predictions freeze, then copy them to `calibration/labels.csv`. List files read and retain misses. Never send private cases to external services or models. From the project root, set `SKILL_DIR` to this skill's directory.
 
 ```bash
 python3 "$SKILL_DIR/scripts/replay.py" calibration/predictions.csv calibration/labels.csv
 ```
 
-Follow the [prediction](references/predictions.csv) and [label](references/labels.csv) headers. Append labels in confirmation order. Only historical IDs may abstain with `?`. Keep evidence and dates in the inbox or `calibration/evidence.md`, keyed by case. Report correct, wrong, abstained and kept counts by kind and source with denominators. Separate explicit choices (`human`) from behavior (`history`), uncommitted work or proposals (`draft`) and unknown provenance (`unspecified`). Recheck old sources. Flag absent human evidence. Identify case and label authors, prior outcome exposure and evaluator overlap with recorded behavior. Repeat without rules and report the difference. Distinguish missing context, exceptions and bad rules. Retain exposed cases for regression and test revisions on fresh ones.
+Match unique case IDs across [predictions](references/predictions.csv) and [labels](references/labels.csv). Append labels in confirmation order. Number Q/L from 1 without leading zeros. Keep pending cases outside replay. Only historical predictions may abstain (`?`). Date evidence by case in the inbox or `calibration/evidence.md`. Separate explicit choices (`human`), behavior (`history`), proposals or uncommitted work (`draft`) and unknown provenance (`unspecified`, including omitted source columns).
 
-Use `delegation.by_kind`. Only when `eligible_to_ask` is true and records agree, show counts since the last reset and ask to decide that kind alone and report afterwards. Never repeat a pending request. Defaults are 10 correct human Q predictions and at most one mistake. Count kept calls separately. Only the user may change thresholds or grant authority. Label delegation answers `delegation`. Record each explicit grant, refusal or withdrawal in [calibration/delegation.csv](references/delegation.md), using the optional sequence column for multiple changes between answers. Maintain dated, scoped grants under `## Delegated`. Refusal, withdrawal or an overruled delegated call removes the grant and restarts counts. Ask first until explicitly granted again.
+Report correct, wrong, abstained and kept counts with denominators by kind and source. Recheck sources. Flag absent human evidence. Identify case and label authors, prior outcome exposure and evaluator overlap with recorded behavior. Repeat without rules and report the difference. Separate missing context, exceptions and bad rules. Keep exposed cases for regression. Retest revisions on fresh cases.
+
+Only when `eligible_to_ask` is true in `delegation.by_kind` and records agree, show counts since reset and request authority for that kind alone with reporting afterwards. Never repeat pending requests. Defaults require 10 correct human Q predictions and at most one mistake. Count kept calls separately. Only users change thresholds or grant authority.
+
+Replay reads [calibration/delegation.csv](references/delegation.md) beside `predictions.csv` and `labels.csv`. Use `after_case,kind,event`. For multiple changes between labels, use `after_case,kind,event,sequence`. With custom filenames or directories, supply `--events PATH` explicitly. Record consent (`granted`), refusal (`declined`) or withdrawal (`revoked`) after the latest human label in confirmation order. Before labels, start with `START` and `granted`. Number successive batches per anchor from 0 without gaps (default 0), once per kind per batch. Label delegation questions `delegation` (reserved, never a target). Record exactly one explicit target in batch 0. Never infer consent from A/B. Use `revoked` only for an active grant of that kind. Date and scope grants under `## Delegated`. Refusal, withdrawal or an overruled delegated call ends authority and resets that kind's counts. Ask first until explicitly reauthorized.
 
 ## Sources
 
