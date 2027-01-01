@@ -13,7 +13,7 @@ The skills here are prose, layer 3 of the pyramid. The curator keeps them curren
 
 - **Daily: propose.** `$SKILL_DIR/scripts/curate.sh --propose` runs `upstream_diff.sh`, then a headless `claude -p --model opus --effort max` with [`references/curator-prompt.md`](references/curator-prompt.md). That writes `proposals/YYYY-MM-DD.md`, and `check_proposals.py --fetch` must pass (it re-requests every source URL).
 - **Panel:** `$SKILL_DIR/scripts/curate.sh --panel PROMPT.md` runs the read-only seats in [`references/panel.json`](references/panel.json), checks each fragment with `check_proposals.py --fragment --fetch`, and records seat output and routing in `logs/curator/`.
-- **Weekly: apply.** `$SKILL_DIR/scripts/curate.sh --apply` creates branch `curator/YYYY-MM-DD` in a separate git worktree. There, Claude implements at most three proposals, a CHANGELOG line is appended, and `scripts/verify.sh --run-examples` runs. The commit happens only if verify passes. A human reviews and merges.
+- **Weekly: apply.** `$SKILL_DIR/scripts/curate.sh --apply` creates branch `curator/YYYY-MM-DD` in a separate git worktree. There, Claude implements at most three proposals, a CHANGELOG line is appended, and `scripts/verify.sh --refresh-examples` runs. The commit happens only if verify passes. A human reviews and merges.
 
 ```cron
 17 6 * * *  /path/to/poteto-skills/skills/curator/scripts/curate.sh --propose

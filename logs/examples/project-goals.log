@@ -1,0 +1,1326 @@
+scratch: $SCRATCH
+$ $REPO/skills/project-goals/scripts/score_goals.py $REPO/skills/project-goals/references/GOALS.md $REPO/skills/project-goals/references/observations.csv
+{
+  "status": "guardrail_breach",
+  "breaches": [
+    "R1"
+  ],
+  "missed": [
+    "R1"
+  ],
+  "unknown": [],
+  "missing": {
+    "baseline": [],
+    "target": [],
+    "measure": [],
+    "observation": []
+  },
+  "by_outcome": {
+    "G1": {
+      "status": "met",
+      "missed_drivers": [],
+      "unknown_drivers": [],
+      "has_guardrail": true,
+      "breaches": [
+        "R1"
+      ],
+      "unknown_guardrails": []
+    }
+  },
+  "metrics": {
+    "G1": {
+      "role": "outcome",
+      "parent": "-",
+      "metric": "从点击保存到确认的 p95",
+      "unit": "ms",
+      "baseline": "140",
+      "target": "<=100",
+      "measure": "`python3 bench/save_replay.py --metric confirm_p95`",
+      "value": "92",
+      "missing": [],
+      "status": "met"
+    },
+    "D1": {
+      "role": "driver",
+      "parent": "G1",
+      "metric": "写入环节 p95",
+      "unit": "ms",
+      "baseline": "80",
+      "target": "<=50",
+      "measure": "`python3 bench/save_replay.py --metric write_p95`",
+      "value": "43",
+      "missing": [],
+      "status": "met"
+    },
+    "R1": {
+      "role": "guardrail",
+      "parent": "G1",
+      "metric": "已确认但重启后找不到的任务",
+      "unit": "count",
+      "baseline": "0",
+      "target": "<=0",
+      "measure": "`python3 bench/restart_check.py --count-missing`",
+      "value": "1",
+      "missing": [],
+      "status": "missed"
+    }
+  }
+}
+
+[exit 1; expected 1]
+$ $REPO/skills/project-goals/scripts/score_goals.py $REPO/skills/project-goals/references/GOALS.md $REPO/skills/project-goals/references/observations.csv
+{
+  "status": "guardrail_breach",
+  "breaches": [
+    "R1"
+  ],
+  "missed": [
+    "R1"
+  ],
+  "unknown": [],
+  "missing": {
+    "baseline": [],
+    "target": [],
+    "measure": [],
+    "observation": []
+  },
+  "by_outcome": {
+    "G1": {
+      "status": "met",
+      "missed_drivers": [],
+      "unknown_drivers": [],
+      "has_guardrail": true,
+      "breaches": [
+        "R1"
+      ],
+      "unknown_guardrails": []
+    }
+  },
+  "metrics": {
+    "G1": {
+      "role": "outcome",
+      "parent": "-",
+      "metric": "\u4ece\u70b9\u51fb\u4fdd\u5b58\u5230\u786e\u8ba4\u7684 p95",
+      "unit": "ms",
+      "baseline": "140",
+      "target": "<=100",
+      "measure": "`python3 bench/save_replay.py --metric confirm_p95`",
+      "value": "92",
+      "missing": [],
+      "status": "met"
+    },
+    "D1": {
+      "role": "driver",
+      "parent": "G1",
+      "metric": "\u5199\u5165\u73af\u8282 p95",
+      "unit": "ms",
+      "baseline": "80",
+      "target": "<=50",
+      "measure": "`python3 bench/save_replay.py --metric write_p95`",
+      "value": "43",
+      "missing": [],
+      "status": "met"
+    },
+    "R1": {
+      "role": "guardrail",
+      "parent": "G1",
+      "metric": "\u5df2\u786e\u8ba4\u4f46\u91cd\u542f\u540e\u627e\u4e0d\u5230\u7684\u4efb\u52a1",
+      "unit": "count",
+      "baseline": "0",
+      "target": "<=0",
+      "measure": "`python3 bench/restart_check.py --count-missing`",
+      "value": "1",
+      "missing": [],
+      "status": "missed"
+    }
+  }
+}
+
+[exit 1; expected 1]
+ASSERT PASS: score_goals.py preserves JSON and exit status on ASCII terminals
+$ $REPO/skills/project-goals/scripts/score_goals.py $REPO/skills/project-goals/references/GOALS.md $REPO/skills/project-goals/references/observations.csv
+{
+  "status": "guardrail_breach",
+  "breaches": [
+    "R1"
+  ],
+  "missed": [
+    "R1"
+  ],
+  "unknown": [],
+  "missing": {
+    "baseline": [],
+    "target": [],
+    "measure": [],
+    "observation": []
+  },
+  "by_outcome": {
+    "G1": {
+      "status": "met",
+      "missed_drivers": [],
+      "unknown_drivers": [],
+      "has_guardrail": true,
+      "breaches": [
+        "R1"
+      ],
+      "unknown_guardrails": []
+    }
+  },
+  "metrics": {
+    "G1": {
+      "role": "outcome",
+      "parent": "-",
+      "metric": "从点击保存到确认的 p95",
+      "unit": "ms",
+      "baseline": "140",
+      "target": "<=100",
+      "measure": "`python3 bench/save_replay.py --metric confirm_p95`",
+      "value": "92",
+      "missing": [],
+      "status": "met"
+    },
+    "D1": {
+      "role": "driver",
+      "parent": "G1",
+      "metric": "写入环节 p95",
+      "unit": "ms",
+      "baseline": "80",
+      "target": "<=50",
+      "measure": "`python3 bench/save_replay.py --metric write_p95`",
+      "value": "43",
+      "missing": [],
+      "status": "met"
+    },
+    "R1": {
+      "role": "guardrail",
+      "parent": "G1",
+      "metric": "已确认但重启后找不到的任务",
+      "unit": "count",
+      "baseline": "0",
+      "target": "<=0",
+      "measure": "`python3 bench/restart_check.py --count-missing`",
+      "value": "1",
+      "missing": [],
+      "status": "missed"
+    }
+  }
+}
+
+[exit 1; expected 1]
+ASSERT PASS: score_goals.py prints Chinese unescaped on UTF-8 terminals
+$ sh -c 'exec "$@" >&-' sh $REPO/skills/project-goals/scripts/score_goals.py $REPO/skills/project-goals/references/GOALS.md $REPO/skills/project-goals/references/observations.csv
+
+[exit 1; expected 1]
+ASSERT PASS: score_goals.py still exits with its verdict when stdout is closed
+$ $REPO/skills/project-goals/scripts/score_goals.py $REPO/skills/project-goals/references/GOALS.md $REPO/skills/project-goals/references/observations.csv
+{
+  "status": "guardrail_breach",
+  "breaches": [
+    "R1"
+  ],
+  "missed": [
+    "R1"
+  ],
+  "unknown": [],
+  "missing": {
+    "baseline": [],
+    "target": [],
+    "measure": [],
+    "observation": []
+  },
+  "by_outcome": {
+    "G1": {
+      "status": "met",
+      "missed_drivers": [],
+      "unknown_drivers": [],
+      "has_guardrail": true,
+      "breaches": [
+        "R1"
+      ],
+      "unknown_guardrails": []
+    }
+  },
+  "metrics": {
+    "G1": {
+      "role": "outcome",
+      "parent": "-",
+      "metric": "从点击保存到确认的 p95",
+      "unit": "ms",
+      "baseline": "140",
+      "target": "<=100",
+      "measure": "`python3 bench/save_replay.py --metric confirm_p95`",
+      "value": "92",
+      "missing": [],
+      "status": "met"
+    },
+    "D1": {
+      "role": "driver",
+      "parent": "G1",
+      "metric": "写入环节 p95",
+      "unit": "ms",
+      "baseline": "80",
+      "target": "<=50",
+      "measure": "`python3 bench/save_replay.py --metric write_p95`",
+      "value": "43",
+      "missing": [],
+      "status": "met"
+    },
+    "R1": {
+      "role": "guardrail",
+      "parent": "G1",
+      "metric": "已确认但重启后找不到的任务",
+      "unit": "count",
+      "baseline": "0",
+      "target": "<=0",
+      "measure": "`python3 bench/restart_check.py --count-missing`",
+      "value": "1",
+      "missing": [],
+      "status": "missed"
+    }
+  }
+}
+
+[exit 1; expected 1]
+ASSERT PASS: one lost task blocks a faster save
+$ $REPO/skills/project-goals/scripts/score_goals.py $REPO/skills/project-goals/references/GOALS.md $SCRATCH/observations.csv
+{
+  "status": "incomplete",
+  "breaches": [],
+  "missed": [],
+  "unknown": [
+    "R1"
+  ],
+  "missing": {
+    "baseline": [],
+    "target": [],
+    "measure": [],
+    "observation": [
+      "R1"
+    ]
+  },
+  "by_outcome": {
+    "G1": {
+      "status": "met",
+      "missed_drivers": [],
+      "unknown_drivers": [],
+      "has_guardrail": true,
+      "breaches": [],
+      "unknown_guardrails": [
+        "R1"
+      ]
+    }
+  },
+  "metrics": {
+    "G1": {
+      "role": "outcome",
+      "parent": "-",
+      "metric": "从点击保存到确认的 p95",
+      "unit": "ms",
+      "baseline": "140",
+      "target": "<=100",
+      "measure": "`python3 bench/save_replay.py --metric confirm_p95`",
+      "value": "100",
+      "missing": [],
+      "status": "met"
+    },
+    "D1": {
+      "role": "driver",
+      "parent": "G1",
+      "metric": "写入环节 p95",
+      "unit": "ms",
+      "baseline": "80",
+      "target": "<=50",
+      "measure": "`python3 bench/save_replay.py --metric write_p95`",
+      "value": "50",
+      "missing": [],
+      "status": "met"
+    },
+    "R1": {
+      "role": "guardrail",
+      "parent": "G1",
+      "metric": "已确认但重启后找不到的任务",
+      "unit": "count",
+      "baseline": "0",
+      "target": "<=0",
+      "measure": "`python3 bench/restart_check.py --count-missing`",
+      "value": "?",
+      "missing": [
+        "observation"
+      ],
+      "status": "unknown"
+    }
+  }
+}
+
+[exit 1; expected 1]
+ASSERT PASS: a missing correctness measurement cannot count as zero errors
+ASSERT PASS: distinguish an unobserved guardrail from an unset target
+$ $REPO/skills/project-goals/scripts/score_goals.py $REPO/skills/project-goals/references/GOALS.md $SCRATCH/observations.csv
+{
+  "status": "met",
+  "breaches": [],
+  "missed": [],
+  "unknown": [],
+  "missing": {
+    "baseline": [],
+    "target": [],
+    "measure": [],
+    "observation": []
+  },
+  "by_outcome": {
+    "G1": {
+      "status": "met",
+      "missed_drivers": [],
+      "unknown_drivers": [],
+      "has_guardrail": true,
+      "breaches": [],
+      "unknown_guardrails": []
+    }
+  },
+  "metrics": {
+    "G1": {
+      "role": "outcome",
+      "parent": "-",
+      "metric": "从点击保存到确认的 p95",
+      "unit": "ms",
+      "baseline": "140",
+      "target": "<=100",
+      "measure": "`python3 bench/save_replay.py --metric confirm_p95`",
+      "value": "100",
+      "missing": [],
+      "status": "met"
+    },
+    "D1": {
+      "role": "driver",
+      "parent": "G1",
+      "metric": "写入环节 p95",
+      "unit": "ms",
+      "baseline": "80",
+      "target": "<=50",
+      "measure": "`python3 bench/save_replay.py --metric write_p95`",
+      "value": "50",
+      "missing": [],
+      "status": "met"
+    },
+    "R1": {
+      "role": "guardrail",
+      "parent": "G1",
+      "metric": "已确认但重启后找不到的任务",
+      "unit": "count",
+      "baseline": "0",
+      "target": "<=0",
+      "measure": "`python3 bench/restart_check.py --count-missing`",
+      "value": "0",
+      "missing": [],
+      "status": "met"
+    }
+  }
+}
+
+[exit 0; expected 0]
+ASSERT PASS: inclusive thresholds count
+$ $REPO/skills/project-goals/scripts/score_goals.py $SCRATCH/revised.md $SCRATCH/observations.csv
+{
+  "status": "incomplete",
+  "breaches": [],
+  "missed": [],
+  "unknown": [
+    "G2"
+  ],
+  "missing": {
+    "baseline": [],
+    "target": [
+      "G2"
+    ],
+    "measure": [],
+    "observation": [
+      "G2"
+    ]
+  },
+  "by_outcome": {
+    "G1": {
+      "status": "met",
+      "missed_drivers": [],
+      "unknown_drivers": [],
+      "has_guardrail": true,
+      "breaches": [],
+      "unknown_guardrails": []
+    },
+    "G2": {
+      "status": "unknown",
+      "missed_drivers": [],
+      "unknown_drivers": [],
+      "has_guardrail": false,
+      "breaches": [],
+      "unknown_guardrails": []
+    }
+  },
+  "metrics": {
+    "G1": {
+      "role": "outcome",
+      "parent": "-",
+      "metric": "从点击保存到确认的 p95",
+      "unit": "ms",
+      "baseline": "140",
+      "target": "<=100",
+      "measure": "`python3 bench/save_replay.py --metric confirm_p95`",
+      "value": "100",
+      "missing": [],
+      "status": "met"
+    },
+    "D1": {
+      "role": "driver",
+      "parent": "G1",
+      "metric": "写入环节 p95",
+      "unit": "ms",
+      "baseline": "80",
+      "target": "<=50",
+      "measure": "`python3 bench/save_replay.py --metric write_p95`",
+      "value": "50",
+      "missing": [],
+      "status": "met"
+    },
+    "R1": {
+      "role": "guardrail",
+      "parent": "G1",
+      "metric": "已确认但重启后找不到的任务",
+      "unit": "count",
+      "baseline": "0",
+      "target": "<=0",
+      "measure": "`python3 bench/restart_check.py --count-missing`",
+      "value": "0",
+      "missing": [],
+      "status": "met"
+    },
+    "G2": {
+      "role": "outcome",
+      "parent": "-",
+      "metric": "restore",
+      "unit": "ms",
+      "baseline": "20",
+      "target": "?",
+      "measure": "`trace | grep restore`",
+      "value": "?",
+      "missing": [
+        "target",
+        "observation"
+      ],
+      "status": "unknown"
+    }
+  }
+}
+
+[exit 1; expected 1]
+ASSERT PASS: the escaped pipe in a measuring command stays inside its cell
+$ $REPO/skills/project-goals/scripts/score_goals.py $SCRATCH/revised.md $SCRATCH/observations.csv
+{
+  "status": "incomplete",
+  "breaches": [],
+  "missed": [],
+  "unknown": [
+    "G1"
+  ],
+  "missing": {
+    "baseline": [],
+    "target": [
+      "G1"
+    ],
+    "measure": [],
+    "observation": []
+  },
+  "by_outcome": {
+    "G1": {
+      "status": "unknown",
+      "missed_drivers": [],
+      "unknown_drivers": [],
+      "has_guardrail": true,
+      "breaches": [],
+      "unknown_guardrails": []
+    }
+  },
+  "metrics": {
+    "G1": {
+      "role": "outcome",
+      "parent": "-",
+      "metric": "从点击保存到确认的 p95",
+      "unit": "ms",
+      "baseline": "140",
+      "target": "?",
+      "measure": "`python3 bench/save_replay.py --metric confirm_p95`",
+      "value": "500",
+      "missing": [
+        "target"
+      ],
+      "status": "unknown"
+    },
+    "D1": {
+      "role": "driver",
+      "parent": "G1",
+      "metric": "写入环节 p95",
+      "unit": "ms",
+      "baseline": "80",
+      "target": "<=50",
+      "measure": "`python3 bench/save_replay.py --metric write_p95`",
+      "value": "50",
+      "missing": [],
+      "status": "met"
+    },
+    "R1": {
+      "role": "guardrail",
+      "parent": "G1",
+      "metric": "已确认但重启后找不到的任务",
+      "unit": "count",
+      "baseline": "0",
+      "target": "<=0",
+      "measure": "`python3 bench/restart_check.py --count-missing`",
+      "value": "0",
+      "missing": [],
+      "status": "met"
+    }
+  }
+}
+
+[exit 1; expected 1]
+ASSERT PASS: a worse observation with no target stays unknown regardless of baseline
+$ $REPO/skills/project-goals/scripts/score_goals.py $SCRATCH/revised.md $REPO/skills/project-goals/references/observations.csv
+{
+  "status": "guardrail_breach",
+  "breaches": [
+    "R1"
+  ],
+  "missed": [
+    "R1"
+  ],
+  "unknown": [],
+  "missing": {
+    "baseline": [
+      "R1"
+    ],
+    "target": [],
+    "measure": [],
+    "observation": []
+  },
+  "by_outcome": {
+    "G1": {
+      "status": "met",
+      "missed_drivers": [],
+      "unknown_drivers": [],
+      "has_guardrail": true,
+      "breaches": [
+        "R1"
+      ],
+      "unknown_guardrails": []
+    }
+  },
+  "metrics": {
+    "G1": {
+      "role": "outcome",
+      "parent": "-",
+      "metric": "从点击保存到确认的 p95",
+      "unit": "ms",
+      "baseline": "140",
+      "target": "<=100",
+      "measure": "`python3 bench/save_replay.py --metric confirm_p95`",
+      "value": "92",
+      "missing": [],
+      "status": "met"
+    },
+    "D1": {
+      "role": "driver",
+      "parent": "G1",
+      "metric": "写入环节 p95",
+      "unit": "ms",
+      "baseline": "80",
+      "target": "<=50",
+      "measure": "`python3 bench/save_replay.py --metric write_p95`",
+      "value": "43",
+      "missing": [],
+      "status": "met"
+    },
+    "R1": {
+      "role": "guardrail",
+      "parent": "G1",
+      "metric": "已确认但重启后找不到的任务",
+      "unit": "count",
+      "baseline": "?",
+      "target": "<=0",
+      "measure": "`python3 bench/restart_check.py --count-missing`",
+      "value": "1",
+      "missing": [
+        "baseline"
+      ],
+      "status": "missed"
+    }
+  }
+}
+
+[exit 1; expected 1]
+ASSERT PASS: a missing baseline cannot hide an observed breach
+$ $REPO/skills/project-goals/scripts/score_goals.py $SCRATCH/revised.md $SCRATCH/observations.csv
+{
+  "status": "incomplete",
+  "breaches": [],
+  "missed": [],
+  "unknown": [
+    "G1"
+  ],
+  "missing": {
+    "baseline": [
+      "G1"
+    ],
+    "target": [],
+    "measure": [],
+    "observation": []
+  },
+  "by_outcome": {
+    "G1": {
+      "status": "unknown",
+      "missed_drivers": [],
+      "unknown_drivers": [],
+      "has_guardrail": true,
+      "breaches": [],
+      "unknown_guardrails": []
+    }
+  },
+  "metrics": {
+    "G1": {
+      "role": "outcome",
+      "parent": "-",
+      "metric": "从点击保存到确认的 p95",
+      "unit": "ms",
+      "baseline": "?",
+      "target": "<=100",
+      "measure": "`python3 bench/save_replay.py --metric confirm_p95`",
+      "value": "100",
+      "missing": [
+        "baseline"
+      ],
+      "status": "unknown"
+    },
+    "D1": {
+      "role": "driver",
+      "parent": "G1",
+      "metric": "写入环节 p95",
+      "unit": "ms",
+      "baseline": "80",
+      "target": "<=50",
+      "measure": "`python3 bench/save_replay.py --metric write_p95`",
+      "value": "50",
+      "missing": [],
+      "status": "met"
+    },
+    "R1": {
+      "role": "guardrail",
+      "parent": "G1",
+      "metric": "已确认但重启后找不到的任务",
+      "unit": "count",
+      "baseline": "0",
+      "target": "<=0",
+      "measure": "`python3 bench/restart_check.py --count-missing`",
+      "value": "0",
+      "missing": [],
+      "status": "met"
+    }
+  }
+}
+
+[exit 1; expected 1]
+ASSERT PASS: a value inside the target is not met while its baseline is missing
+$ $REPO/skills/project-goals/scripts/score_goals.py $SCRATCH/revised.md $SCRATCH/observations.csv
+{
+  "status": "incomplete",
+  "breaches": [],
+  "missed": [],
+  "unknown": [
+    "G1"
+  ],
+  "missing": {
+    "baseline": [],
+    "target": [],
+    "measure": [
+      "G1"
+    ],
+    "observation": []
+  },
+  "by_outcome": {
+    "G1": {
+      "status": "unknown",
+      "missed_drivers": [],
+      "unknown_drivers": [],
+      "has_guardrail": true,
+      "breaches": [],
+      "unknown_guardrails": []
+    }
+  },
+  "metrics": {
+    "G1": {
+      "role": "outcome",
+      "parent": "-",
+      "metric": "从点击保存到确认的 p95",
+      "unit": "ms",
+      "baseline": "140",
+      "target": "<=100",
+      "measure": "?",
+      "value": "100",
+      "missing": [
+        "measure"
+      ],
+      "status": "unknown"
+    },
+    "D1": {
+      "role": "driver",
+      "parent": "G1",
+      "metric": "写入环节 p95",
+      "unit": "ms",
+      "baseline": "80",
+      "target": "<=50",
+      "measure": "`python3 bench/save_replay.py --metric write_p95`",
+      "value": "50",
+      "missing": [],
+      "status": "met"
+    },
+    "R1": {
+      "role": "guardrail",
+      "parent": "G1",
+      "metric": "已确认但重启后找不到的任务",
+      "unit": "count",
+      "baseline": "0",
+      "target": "<=0",
+      "measure": "`python3 bench/restart_check.py --count-missing`",
+      "value": "0",
+      "missing": [],
+      "status": "met"
+    }
+  }
+}
+
+[exit 1; expected 1]
+ASSERT PASS: a full-width question mark counts as a missing measure
+$ $REPO/skills/project-goals/scripts/score_goals.py $REPO/skills/project-goals/references/GOALS.md $SCRATCH/observations.csv
+{
+  "status": "incomplete",
+  "breaches": [],
+  "missed": [],
+  "unknown": [
+    "G1"
+  ],
+  "missing": {
+    "baseline": [],
+    "target": [],
+    "measure": [],
+    "observation": [
+      "G1"
+    ]
+  },
+  "by_outcome": {
+    "G1": {
+      "status": "unknown",
+      "missed_drivers": [],
+      "unknown_drivers": [],
+      "has_guardrail": true,
+      "breaches": [],
+      "unknown_guardrails": []
+    }
+  },
+  "metrics": {
+    "G1": {
+      "role": "outcome",
+      "parent": "-",
+      "metric": "从点击保存到确认的 p95",
+      "unit": "ms",
+      "baseline": "140",
+      "target": "<=100",
+      "measure": "`python3 bench/save_replay.py --metric confirm_p95`",
+      "value": "?",
+      "missing": [
+        "observation"
+      ],
+      "status": "unknown"
+    },
+    "D1": {
+      "role": "driver",
+      "parent": "G1",
+      "metric": "写入环节 p95",
+      "unit": "ms",
+      "baseline": "80",
+      "target": "<=50",
+      "measure": "`python3 bench/save_replay.py --metric write_p95`",
+      "value": "50",
+      "missing": [],
+      "status": "met"
+    },
+    "R1": {
+      "role": "guardrail",
+      "parent": "G1",
+      "metric": "已确认但重启后找不到的任务",
+      "unit": "count",
+      "baseline": "0",
+      "target": "<=0",
+      "measure": "`python3 bench/restart_check.py --count-missing`",
+      "value": "0",
+      "missing": [],
+      "status": "met"
+    }
+  }
+}
+
+[exit 1; expected 1]
+ASSERT PASS: a full-width question mark counts as a missing observation
+$ $REPO/skills/project-goals/scripts/score_goals.py $SCRATCH/revised.md $SCRATCH/observations.csv
+{
+  "status": "incomplete",
+  "breaches": [],
+  "missed": [],
+  "unknown": [
+    "D2",
+    "G2"
+  ],
+  "missing": {
+    "baseline": [
+      "D2"
+    ],
+    "target": [
+      "D2",
+      "G2"
+    ],
+    "measure": [
+      "D2"
+    ],
+    "observation": [
+      "D2"
+    ]
+  },
+  "by_outcome": {
+    "G1": {
+      "status": "met",
+      "missed_drivers": [],
+      "unknown_drivers": [],
+      "has_guardrail": true,
+      "breaches": [],
+      "unknown_guardrails": []
+    },
+    "G2": {
+      "status": "unknown",
+      "missed_drivers": [],
+      "unknown_drivers": [
+        "D2"
+      ],
+      "has_guardrail": false,
+      "breaches": [],
+      "unknown_guardrails": []
+    }
+  },
+  "metrics": {
+    "G1": {
+      "role": "outcome",
+      "parent": "-",
+      "metric": "从点击保存到确认的 p95",
+      "unit": "ms",
+      "baseline": "140",
+      "target": "<=100",
+      "measure": "`python3 bench/save_replay.py --metric confirm_p95`",
+      "value": "100",
+      "missing": [],
+      "status": "met"
+    },
+    "D1": {
+      "role": "driver",
+      "parent": "G1",
+      "metric": "写入环节 p95",
+      "unit": "ms",
+      "baseline": "80",
+      "target": "<=50",
+      "measure": "`python3 bench/save_replay.py --metric write_p95`",
+      "value": "50",
+      "missing": [],
+      "status": "met"
+    },
+    "R1": {
+      "role": "guardrail",
+      "parent": "G1",
+      "metric": "已确认但重启后找不到的任务",
+      "unit": "count",
+      "baseline": "0",
+      "target": "<=0",
+      "measure": "`python3 bench/restart_check.py --count-missing`",
+      "value": "0",
+      "missing": [],
+      "status": "met"
+    },
+    "D2": {
+      "role": "driver",
+      "parent": "G2",
+      "metric": "queue",
+      "unit": "ms",
+      "baseline": "?",
+      "target": "?",
+      "measure": "?",
+      "value": "?",
+      "missing": [
+        "baseline",
+        "target",
+        "measure",
+        "observation"
+      ],
+      "status": "unknown"
+    },
+    "G2": {
+      "role": "outcome",
+      "parent": "-",
+      "metric": "restore",
+      "unit": "ms",
+      "baseline": "20",
+      "target": "?",
+      "measure": "time restore",
+      "value": "18",
+      "missing": [
+        "target"
+      ],
+      "status": "unknown"
+    }
+  }
+}
+
+[exit 1; expected 1]
+ASSERT PASS: a measured outcome can lack a target and a guardrail independently of another outcome
+$ $REPO/skills/project-goals/scripts/score_goals.py $REPO/skills/project-goals/references/GOALS.md $SCRATCH/observations.csv
+{
+  "status": "missed",
+  "breaches": [],
+  "missed": [
+    "D1"
+  ],
+  "unknown": [],
+  "missing": {
+    "baseline": [],
+    "target": [],
+    "measure": [],
+    "observation": []
+  },
+  "by_outcome": {
+    "G1": {
+      "status": "met",
+      "missed_drivers": [
+        "D1"
+      ],
+      "unknown_drivers": [],
+      "has_guardrail": true,
+      "breaches": [],
+      "unknown_guardrails": []
+    }
+  },
+  "metrics": {
+    "G1": {
+      "role": "outcome",
+      "parent": "-",
+      "metric": "从点击保存到确认的 p95",
+      "unit": "ms",
+      "baseline": "140",
+      "target": "<=100",
+      "measure": "`python3 bench/save_replay.py --metric confirm_p95`",
+      "value": "100",
+      "missing": [],
+      "status": "met"
+    },
+    "D1": {
+      "role": "driver",
+      "parent": "G1",
+      "metric": "写入环节 p95",
+      "unit": "ms",
+      "baseline": "80",
+      "target": "<=50",
+      "measure": "`python3 bench/save_replay.py --metric write_p95`",
+      "value": "51",
+      "missing": [],
+      "status": "missed"
+    },
+    "R1": {
+      "role": "guardrail",
+      "parent": "G1",
+      "metric": "已确认但重启后找不到的任务",
+      "unit": "count",
+      "baseline": "0",
+      "target": "<=0",
+      "measure": "`python3 bench/restart_check.py --count-missing`",
+      "value": "0",
+      "missing": [],
+      "status": "met"
+    }
+  }
+}
+
+[exit 1; expected 1]
+ASSERT PASS: a driver miss does not turn into a missed outcome
+$ $REPO/skills/project-goals/scripts/score_goals.py $REPO/skills/project-goals/references/GOALS.md $SCRATCH/observations.csv
+{
+  "status": "missed",
+  "breaches": [],
+  "missed": [
+    "G1"
+  ],
+  "unknown": [],
+  "missing": {
+    "baseline": [],
+    "target": [],
+    "measure": [],
+    "observation": []
+  },
+  "by_outcome": {
+    "G1": {
+      "status": "missed",
+      "missed_drivers": [],
+      "unknown_drivers": [],
+      "has_guardrail": true,
+      "breaches": [],
+      "unknown_guardrails": []
+    }
+  },
+  "metrics": {
+    "G1": {
+      "role": "outcome",
+      "parent": "-",
+      "metric": "从点击保存到确认的 p95",
+      "unit": "ms",
+      "baseline": "140",
+      "target": "<=100",
+      "measure": "`python3 bench/save_replay.py --metric confirm_p95`",
+      "value": "101",
+      "missing": [],
+      "status": "missed"
+    },
+    "D1": {
+      "role": "driver",
+      "parent": "G1",
+      "metric": "写入环节 p95",
+      "unit": "ms",
+      "baseline": "80",
+      "target": "<=50",
+      "measure": "`python3 bench/save_replay.py --metric write_p95`",
+      "value": "50",
+      "missing": [],
+      "status": "met"
+    },
+    "R1": {
+      "role": "guardrail",
+      "parent": "G1",
+      "metric": "已确认但重启后找不到的任务",
+      "unit": "count",
+      "baseline": "0",
+      "target": "<=0",
+      "measure": "`python3 bench/restart_check.py --count-missing`",
+      "value": "0",
+      "missing": [],
+      "status": "met"
+    }
+  }
+}
+
+[exit 1; expected 1]
+ASSERT PASS: a subsystem win cannot hide an outcome miss
+$ $REPO/skills/project-goals/scripts/score_goals.py $SCRATCH/revised.md $SCRATCH/observations.csv
+{
+  "status": "met",
+  "breaches": [],
+  "missed": [],
+  "unknown": [],
+  "missing": {
+    "baseline": [],
+    "target": [],
+    "measure": [],
+    "observation": []
+  },
+  "by_outcome": {
+    "G1": {
+      "status": "met",
+      "missed_drivers": [],
+      "unknown_drivers": [],
+      "has_guardrail": true,
+      "breaches": [],
+      "unknown_guardrails": []
+    }
+  },
+  "metrics": {
+    "G1": {
+      "role": "outcome",
+      "parent": "-",
+      "metric": "从点击保存到确认的 p95",
+      "unit": "ms",
+      "baseline": "140",
+      "target": ">=100",
+      "measure": "`python3 bench/save_replay.py --metric confirm_p95`",
+      "value": "100",
+      "missing": [],
+      "status": "met"
+    },
+    "D1": {
+      "role": "driver",
+      "parent": "G1",
+      "metric": "写入环节 p95",
+      "unit": "ms",
+      "baseline": "80",
+      "target": "<=50",
+      "measure": "`python3 bench/save_replay.py --metric write_p95`",
+      "value": "50",
+      "missing": [],
+      "status": "met"
+    },
+    "R1": {
+      "role": "guardrail",
+      "parent": "G1",
+      "metric": "已确认但重启后找不到的任务",
+      "unit": "count",
+      "baseline": "0",
+      "target": "<=0",
+      "measure": "`python3 bench/restart_check.py --count-missing`",
+      "value": "0",
+      "missing": [],
+      "status": "met"
+    }
+  }
+}
+
+[exit 0; expected 0]
+$ $REPO/skills/project-goals/scripts/score_goals.py $SCRATCH/revised.md $SCRATCH/observations.csv
+{
+  "status": "missed",
+  "breaches": [],
+  "missed": [
+    "G1"
+  ],
+  "unknown": [],
+  "missing": {
+    "baseline": [],
+    "target": [],
+    "measure": [],
+    "observation": []
+  },
+  "by_outcome": {
+    "G1": {
+      "status": "missed",
+      "missed_drivers": [],
+      "unknown_drivers": [],
+      "has_guardrail": true,
+      "breaches": [],
+      "unknown_guardrails": []
+    }
+  },
+  "metrics": {
+    "G1": {
+      "role": "outcome",
+      "parent": "-",
+      "metric": "从点击保存到确认的 p95",
+      "unit": "ms",
+      "baseline": "140",
+      "target": ">=100",
+      "measure": "`python3 bench/save_replay.py --metric confirm_p95`",
+      "value": "99",
+      "missing": [],
+      "status": "missed"
+    },
+    "D1": {
+      "role": "driver",
+      "parent": "G1",
+      "metric": "写入环节 p95",
+      "unit": "ms",
+      "baseline": "80",
+      "target": "<=50",
+      "measure": "`python3 bench/save_replay.py --metric write_p95`",
+      "value": "50",
+      "missing": [],
+      "status": "met"
+    },
+    "R1": {
+      "role": "guardrail",
+      "parent": "G1",
+      "metric": "已确认但重启后找不到的任务",
+      "unit": "count",
+      "baseline": "0",
+      "target": "<=0",
+      "measure": "`python3 bench/restart_check.py --count-missing`",
+      "value": "0",
+      "missing": [],
+      "status": "met"
+    }
+  }
+}
+
+[exit 1; expected 1]
+ASSERT PASS: a minimum includes the boundary and rejects a smaller value
+$ $REPO/skills/project-goals/scripts/score_goals.py $REPO/skills/project-goals/references/GOALS.md $SCRATCH/observations.csv
+usage: score_goals.py [-h] goals observations
+score_goals.py: error: G1: expected unit ms, got s
+
+[exit 2; expected 2]
+$ $REPO/skills/project-goals/scripts/score_goals.py $REPO/skills/project-goals/references/GOALS.md $SCRATCH/observations.csv
+usage: score_goals.py [-h] goals observations
+score_goals.py: error: observations line 2 (G1): expected a finite number, got 'NaN'
+
+[exit 2; expected 2]
+$ $REPO/skills/project-goals/scripts/score_goals.py $REPO/skills/project-goals/references/GOALS.md $SCRATCH/observations.csv
+usage: score_goals.py [-h] goals observations
+score_goals.py: error: unknown or duplicate metric: R1
+
+[exit 2; expected 2]
+$ $REPO/skills/project-goals/scripts/score_goals.py $REPO/skills/project-goals/references/GOALS.md $SCRATCH/observations.csv
+usage: score_goals.py [-h] goals observations
+score_goals.py: error: expected header id,value,unit
+
+[exit 2; expected 2]
+$ $REPO/skills/project-goals/scripts/score_goals.py $REPO/skills/project-goals/references/GOALS.md $SCRATCH/observations.csv
+usage: score_goals.py [-h] goals observations
+score_goals.py: error: line 3: expected three columns
+
+[exit 2; expected 2]
+$ $REPO/skills/project-goals/scripts/score_goals.py $SCRATCH/bad-goals.md $SCRATCH/observations.csv
+usage: score_goals.py [-h] goals observations
+score_goals.py: error: D1 Baseline: expected a finite number, got '80 ms'
+
+[exit 2; expected 2]
+ASSERT PASS: an invalid threshold in the goals table identifies the metric and column
+$ $REPO/skills/project-goals/scripts/score_goals.py $REPO/skills/project-goals/references/GOALS.md $SCRATCH/observations.csv
+usage: score_goals.py [-h] goals observations
+score_goals.py: error: observations line 3 (D1): expected a finite number, got '4 3'
+
+[exit 2; expected 2]
+ASSERT PASS: an invalid observation identifies the row and metric
+$ $REPO/skills/project-goals/scripts/score_goals.py $SCRATCH/bad-goals.md $SCRATCH/observations.csv
+usage: score_goals.py [-h] goals observations
+score_goals.py: error: D1: link D1 directly to an existing outcome
+
+[exit 2; expected 2]
+$ $REPO/skills/project-goals/scripts/score_goals.py $SCRATCH/bad-goals.md $SCRATCH/observations.csv
+usage: score_goals.py [-h] goals observations
+score_goals.py: error: put one table between <!-- goals --> and <!-- /goals -->
+
+[exit 2; expected 2]
+$ $REPO/skills/project-goals/scripts/score_goals.py $SCRATCH/bad-goals.md $SCRATCH/observations.csv
+usage: score_goals.py [-h] goals observations
+score_goals.py: error: expected eight nonempty pipe-delimited cells (write a literal pipe as \|): | G1 | outcome | - | 从点击保存到确认的 p95 | ms | | <=100 | `python3 bench/save_replay.py --metric confirm_p95` |
+
+[exit 2; expected 2]
+$ $REPO/skills/project-goals/scripts/score_goals.py $SCRATCH/bad-goals.md $SCRATCH/observations.csv
+usage: score_goals.py [-h] goals observations
+score_goals.py: error: use the header and separator from references/GOALS.md with at least one row
+
+[exit 2; expected 2]
+$ $REPO/skills/project-goals/scripts/score_goals.py $SCRATCH/bad-goals.md $SCRATCH/observations.csv
+usage: score_goals.py [-h] goals observations
+score_goals.py: error: give every metric a unique ID: G1
+
+[exit 2; expected 2]
+$ $REPO/skills/project-goals/scripts/score_goals.py $SCRATCH/bad-goals.md $SCRATCH/observations.csv
+usage: score_goals.py [-h] goals observations
+score_goals.py: error: D1: use outcome, driver or guardrail
+
+[exit 2; expected 2]
+$ $REPO/skills/project-goals/scripts/score_goals.py $SCRATCH/bad-goals.md $SCRATCH/observations.csv
+usage: score_goals.py [-h] goals observations
+score_goals.py: error: D1: write the target as ?, <=N or >=N, got '50'
+
+[exit 2; expected 2]
+$ $REPO/skills/project-goals/scripts/score_goals.py $SCRATCH/bad-goals.md $SCRATCH/observations.csv
+usage: score_goals.py [-h] goals observations
+score_goals.py: error: G1: use - for the parent of a project outcome
+
+[exit 2; expected 2]
+ASSERT PASS: invalid observations, goal definitions and parent links fail for the stated reason

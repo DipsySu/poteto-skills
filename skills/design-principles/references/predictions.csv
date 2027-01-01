@@ -1,0 +1,4 @@
+case,choice,rule
+save-01,A,P1
+save-02,A,P1
+sync-01,?,scope

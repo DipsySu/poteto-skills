@@ -1,8 +1,8 @@
 # Research notes: Lauren Tan (@poteto) — inverted pyramid + pstack
 
-Researched on 2026-10-19 (Asia/Taipei). Every claim below has a source. **Status**: `[fetched]` = I fetched and read the page or file myself; `[secondary]` = third-party summary that I fetched (attributed to Lauren but not her own text); `[unverified]` = cited by a secondary source but I did not fetch the original.
+Researched on 2026-10-19 (Asia/Taipei); S24–S27 added 2026-12-30. Every claim below has a source. **Status**: `[fetched]` = I fetched and read the page or file myself; `[secondary]` = third-party summary that I fetched (attributed to Lauren but not her own text); `[unverified]` = cited by a secondary source but I did not fetch the original.
 
-Upstream snapshot used: `cursor/plugins` @ `6b78e9f4e46c75d1697d837e51f07c2692e60b24` (commit time 2026-10-19 09:51 Asia/Taipei), pstack `0.15.27`, MIT license (copy at `research/upstream/PSTACK_LICENSE`). The verbatim upstream files I based skills on are in `research/upstream/`.
+Upstream snapshot used: `cursor/plugins` @ `6b78e9f4e46c75d1697d837e51f07c2692e60b24` (commit time 2026-10-19 09:51 Asia/Taipei), pstack `0.15.27`, MIT license (copy at `research/upstream/PSTACK_LICENSE`). The verbatim upstream files I based skills on are in `research/upstream/`. S27 is the exception: its snapshot `research/upstream/principle-explain-the-number/SKILL.md` comes from pstack `0.15.51` (`cursor/plugins` @ `af458a9b16b38f5777f6961c27cd628910380dfa`).
 
 ## Sources
 
@@ -31,6 +31,10 @@ Upstream snapshot used: `cursor/plugins` @ `6b78e9f4e46c75d1697d837e51f07c2692e6
 | S21 | Meng Shao's summary of S1: https://badinfluence.news/items/vz3iwsfefptsq3pc5c26imxyg | [unverified] (search snippet only; full summary not fetched) |
 | S22 | "The Complete Guide to pstack" Part 1 (2026-08-31) and Part 2 (2026-09-10), "Loops You Can Trust" (2026-06-24), the 2026-08-20 "gardener" post, and the 2026-08-16 "order of value" post | [unverified] cited by S20; I did not fetch the originals |
 | S23 | Matt Pocock interview "Poteto on shipping 1,000 PRs a month" (2026-10-03) | [unverified] cited by S20 |
+| S24 | Lauren Tan's three project skills, 2026-12-28 UTC. [Original](https://x.com/poteto/status/2137630422595231887) read via this [mirror](https://www.xitter.cf/poteto/status/2137630422595231887). The post describes the roles and learning loop. | [fetched] |
+| S25 | [3-skills-2027](https://github.com/milesdeutscher/3-skills-2027/tree/5b0f2f68b94a07a405141ad0e0bf52cdf7b38ab0/skills) by milesdeutscher. Decision feedback by category, misleading wins and contrary evidence. Independent community implementation. | [fetched] key passages; the rest keyword-filtered |
+| S26 | [elemental-agent-skills](https://github.com/frankchu91/elemental-agent-skills/tree/911e52e4d8e3e5d8dec0c03c626f306e7d1dbfc5/skills) by frankchu91. Project records, subsystem outcomes and early falsification. Independent community implementation. | [fetched] key passages; the rest keyword-filtered |
+| S27 | [Explain the number](https://github.com/cursor/plugins/blob/af458a9b16b38f5777f6961c27cd628910380dfa/pstack/skills/principle-explain-the-number/SKILL.md) from pstack 0.15.51. Plan the decision and check that comparable work ran. | [fetched] |
 
 ## 1. The inverted pyramid (S1)
 

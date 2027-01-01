@@ -1,20 +1,24 @@
 #!/usr/bin/env bash
-# Install the poteto-skills collection for Claude Code and/or Cursor.
+# Install the poteto-skills collection for Claude Code, Cursor or Codex.
 # Only ever creates, updates, or removes <root>/<skill> entries for this collection's own skills.
 set -euo pipefail
 
 usage() {
   cat <<'EOF'
-usage: install.sh [--copy] [--target claude|cursor|both] [--project DIR] [--uninstall] [--force] [--dry-run]
+usage: install.sh [--copy] [--target claude|cursor|codex|both] [--decisions-only] [--project DIR] [--uninstall] [--force] [--dry-run]
 
 Installs every skills/<name> of this checkout into:
   ~/.claude/skills/<name> and ~/.cursor/skills/<name>        (default)
   DIR/.claude/skills/<name> and DIR/.cursor/skills/<name>    (--project DIR)
+  ${CODEX_HOME:-$HOME/.codex}/skills/<name>                 (--target codex)
+  DIR/.agents/skills/<name>                                 (--target codex --project DIR)
 
   --copy        copy the files instead of symlinking (default: symlink, so `git pull` updates them)
-  --target T    claude, cursor, or both (default: both)
+  --target T    claude, cursor, codex, or both (default: both means Claude Code and Cursor)
+  --decisions-only  limit installation or removal to design-principles, project-goals and empirical-research
   --project DIR install into a project instead of $HOME
-  --uninstall   remove only entries this script installed (our symlinks, or copies with its marker file)
+  --uninstall   remove only entries this script installed (our symlinks, or copies with its marker file),
+                in the same --target and --project you installed with
   --force       replace an existing entry with the same name that this script did not install
   --dry-run     print what would happen; change nothing
 
@@ -25,12 +29,13 @@ exit: 0 done, 1 an entry was skipped because of a conflict, 2 usage error
 EOF
 }
 
-mode=link target=both project="" uninstall=0 force=0 dry=0
+mode=link target=both project="" uninstall=0 force=0 dry=0 decisions_only=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --copy) mode=copy; shift ;;
+    --decisions-only) decisions_only=1; shift ;;
     --target) target="${2:-}"; shift 2 || { usage >&2; exit 2; } ;;
-    --project) project="${2:-}"; shift 2 || { usage >&2; exit 2; } ;;
+    --project) project="${2:-}"; [[ -n "$project" ]] || { echo "install.sh: --project needs a directory" >&2; exit 2; }; shift 2 ;;
     --uninstall) uninstall=1; shift ;;
     --force) force=1; shift ;;
     --dry-run) dry=1; shift ;;
@@ -38,25 +43,42 @@ while [[ $# -gt 0 ]]; do
     *) echo "install.sh: unknown option $1" >&2; usage >&2; exit 2 ;;
   esac
 done
-case "$target" in claude|cursor|both) ;; *) echo "install.sh: --target must be claude, cursor, or both" >&2; exit 2 ;; esac
+case "$target" in claude|cursor|codex|both) ;; *) echo "install.sh: --target must be claude, cursor, codex, or both" >&2; exit 2 ;; esac
 
 src_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/skills"
 [[ -d "$src_root" ]] || { echo "install.sh: $src_root not found" >&2; exit 2; }
+if [[ -z "$project" && -z "${HOME:-}" && ( "$target" != codex || -z "${CODEX_HOME:-}" ) ]]; then
+  echo "install.sh: HOME is not set; set it, pass --project DIR, or set CODEX_HOME with --target codex" >&2; exit 2
+fi
 if [[ -n "$project" ]]; then
   [[ -d "$project" ]] || { echo "install.sh: --project $project is not a directory" >&2; exit 2; }
   base="$(cd "$project" && pwd -P)"
-else
+elif [[ "$target" != codex ]]; then
   base="${HOME:?HOME is not set}"
 fi
 roots=()
 [[ "$target" == claude || "$target" == both ]] && roots+=("$base/.claude/skills")
 [[ "$target" == cursor || "$target" == both ]] && roots+=("$base/.cursor/skills")
+if [[ "$target" == codex ]]; then
+  if [[ -n "$project" ]]; then
+    roots+=("$base/.agents/skills")
+  else
+    roots+=("${CODEX_HOME:-${HOME:?HOME is not set}/.codex}/skills")
+  fi
+fi
 
 marker=".poteto-skills-install"
 skills=()
-for d in "$src_root"/*/; do
-  if [[ -f "$d/SKILL.md" ]]; then skills+=("$(basename "$d")"); fi
-done
+if [[ "$decisions_only" == 1 ]]; then
+  skills=(design-principles project-goals empirical-research)
+  for name in "${skills[@]}"; do
+    [[ -f "$src_root/$name/SKILL.md" ]] || { echo "install.sh: missing $src_root/$name/SKILL.md" >&2; exit 2; }
+  done
+else
+  for d in "$src_root"/*/; do
+    if [[ -f "$d/SKILL.md" ]]; then skills+=("$(basename "$d")"); fi
+  done
+fi
 [[ ${#skills[@]} -gt 0 ]] || { echo "install.sh: no skills found in $src_root" >&2; exit 2; }
 
 run() {
@@ -87,6 +109,10 @@ for root in "${roots[@]}"; do
           echo "skip $dest: not installed by poteto-skills (left alone)"
         fi
       fi
+      continue
+    fi
+    if [[ ! -L "$dest" && "$dest" -ef "$src" ]]; then  # $root links to this checkout; replacing would delete the source
+      echo "ok   $dest is this checkout"
       continue
     fi
     if [[ -L "$dest" && "$mode" == link && "$(readlink "$dest")" == "$src" ]]; then

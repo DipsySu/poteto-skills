@@ -11,6 +11,16 @@
   "curator": {
     "budget": 614
   },
+  "design-principles": {
+    "budget": 979,
+    "date": "2026-12-31",
+    "reason": "restore full sentences, state file locations and the inbox format, freeze predictions, log decisions, calibrate delegation with isolated labels, evidence, dates and a no-rules baseline, send unanswered questions to the inbox, mark drafts, and say how verdicts, evidence and revoked delegation are recorded, and count calls the user approved afterwards apart from correct predictions"
+  },
+  "empirical-research": {
+    "budget": 788,
+    "date": "2026-12-31",
+    "reason": "restore full sentences, specify research records and the inbox, match effort to stakes, explain helper limits and pair counts, check repeat spread, and say when a late reply can settle a call, require disabled controls and label exploratory findings, send unanswered questions to the inbox and let only confirmed rules reject a proposal"
+  },
   "feedback-to-architecture": {
     "budget": 542
   },
@@ -19,6 +29,11 @@
   },
   "maintain-verification-skill": {
     "budget": 698
+  },
+  "project-goals": {
+    "budget": 651,
+    "date": "2026-12-31",
+    "reason": "restore full sentences, specify file and table formats, the inbox and completion criteria, record same-build spread and explain scoring against targets only, send unanswered questions to the inbox and say where replies and previous tables go"
   },
   "sharpen": {
     "budget": 275

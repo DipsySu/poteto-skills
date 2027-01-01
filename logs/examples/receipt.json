@@ -1,0 +1,50 @@
+{
+  "format": 1,
+  "inputs_sha256": "b09b53a13013831d7152601be92ea6e87df451baa39d67ab74d8fcdcc9cf4abc",
+  "skills": {
+    "architect": {
+      "count": 2,
+      "sha256": "7583faa60a5c117b302e16b11510d612845352e7f5ac97c2fa41be22a6958001"
+    },
+    "correct": {
+      "count": 60,
+      "sha256": "4b6359d15dbf53c348e79c5bf191825d9797d079f1a88d7091f31d2fd8a4abd3"
+    },
+    "create-verification-skill": {
+      "count": 71,
+      "sha256": "51ba0e70c6b6883c8a8b0866c7fb9385e18118a162db3d64779257f5b25d4a6f"
+    },
+    "curator": {
+      "count": 256,
+      "sha256": "8561f290dce325b60c9f65ee0e37b0ef5b2129a84519390f3398b25b2d4edcb4"
+    },
+    "design-principles": {
+      "count": 13,
+      "sha256": "427d9aec0829bec8e5506cc87ddebb0fb9211aa59ecd1ebf9918ba434a6008a5"
+    },
+    "empirical-research": {
+      "count": 22,
+      "sha256": "babe44424c6cfbf9a31508d4f75065bf6af1fe71bdb43774ca2e1edb23b8e62a"
+    },
+    "feedback-to-architecture": {
+      "count": 9,
+      "sha256": "de50a6e3698ed59800803c2f78bd3ff72ba1ac6f401d07adf660cc11b9c6f5f3"
+    },
+    "formal-verification": {
+      "count": 111,
+      "sha256": "1dbb038f158f01aecdf654a57e0a9ede5eed3401044d9d1092546bd51c5b9c06"
+    },
+    "maintain-verification-skill": {
+      "count": 55,
+      "sha256": "a296b80d9c84bec574ef7a22772e48a8eaabca5cb7a914ff8a42c9cd34b8d111"
+    },
+    "project-goals": {
+      "count": 20,
+      "sha256": "0887a471eaa1fd9358aec9030e1c5e2d03712298d8825f2b143a1a35bbd47a5c"
+    },
+    "sharpen": {
+      "count": 25,
+      "sha256": "eadd273c331d74048d746234e23290b2601dd3d5a070193371e8a1d1ef152c3f"
+    }
+  }
+}

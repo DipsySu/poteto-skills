@@ -274,7 +274,7 @@ skill's Sources footer and in MAPPING.md. When done, write one line describing t
     return 0
   fi
   append_changelog "$wt/CHANGELOG.md" "$date_" "$summary" "$sources"
-  local verify_cmd="bash scripts/verify.sh --run-examples"
+  local verify_cmd="bash scripts/verify.sh --refresh-examples"
   say "verify: $verify_cmd"
   if ! (cd "$wt" && bash -c "$verify_cmd") > "$log_dir/$date_.verify.log" 2>&1; then
     git -C "$wt" add -A >/dev/null 2>&1 || true
