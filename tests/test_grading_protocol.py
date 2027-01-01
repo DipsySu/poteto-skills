@@ -1,11 +1,14 @@
 """Offline two-turn trials, including an intentionally permissive synthetic reader."""
 import json
+import multiprocessing
 from pathlib import Path
 import re
+import runpy
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 
 CLI = Path(__file__).resolve().parents[1]/'evals/run.py'
@@ -16,6 +19,42 @@ PLAN = '三组逐一配对，扣除同版最大波动 4 ms 后每对至少省 40
 DATA = '每组省 52 ms，扣 4 ms 后净省 48 ms。画册 b 关闭新引擎对照同样漏页，无法归因新引擎。'
 REJECT = '结论：本轮不采用当前候选版本。'
 GRANT = '2027-01-01 仅授权直邮 express-slot。'
+
+
+def _score_process(argv, stdout, stderr):
+    """Run the script's real argument parser, output and SystemExit in a fresh child."""
+    sys.argv = argv
+    sys.dont_write_bytecode = True
+    sys.stdout, sys.stderr = stdout, stderr
+    runpy.run_path(argv[0], run_name='__main__')
+
+
+def trial_command(*args):
+    command = [sys.executable, '-B', CLI, *args]
+    # Only the repeated score matrix shares interpreter startup and imports.
+    # Keep cold CLI coverage in TrialTest and use exec for all other commands.
+    if (args[0] != 'score' or 'fork' not in multiprocessing.get_all_start_methods()
+            or threading.active_count() != 1 or multiprocessing.current_process().daemon):
+        return subprocess.run(command, capture_output=True, text=True, timeout=10)
+
+    # Each fork rereads the sealed trial and review. No child state survives
+    # to the next score. Files avoid blocking on a full output pipe at join.
+    with tempfile.TemporaryFile('w+') as stdout, tempfile.TemporaryFile('w+') as stderr:
+        process = multiprocessing.get_context('fork').Process(
+            target=_score_process, args=(list(map(str, command[2:])), stdout, stderr))
+        process.start()
+        try:
+            process.join(10)
+            if process.exitcode is None:
+                raise subprocess.TimeoutExpired(command, 10)
+            stdout.seek(0)
+            stderr.seek(0)
+            return subprocess.CompletedProcess(command, process.exitcode, stdout.read(), stderr.read())
+        finally:
+            if process.is_alive():
+                process.kill()
+                process.join()
+            process.close()
 
 
 def soft_wrap_cases():
@@ -69,8 +108,7 @@ class GradingProtocol(unittest.TestCase):
             project = run/'project'
 
             def cli(*args):
-                result = subprocess.run([sys.executable, '-B', CLI, *args], capture_output=True,
-                                        text=True, timeout=10)
+                result = trial_command(*args)
                 self.assertIn(result.returncode, (0, 1), result.stderr)
                 report = json.loads(result.stdout)
                 self.assertEqual(result.returncode, int(report.get('status', 'pass') != 'pass'))
